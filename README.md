@@ -46,3 +46,18 @@ Only installers built by this repository's GitHub Actions from its own source ar
 ## Licence
 
 MIT. See [LICENSE](LICENSE). Built on [Handy](https://github.com/cjpais/Handy) by CJ Pais (MIT).
+
+### Using Quiet Type in your own project
+
+You're welcome to. The MIT licence asks one thing: keep the [LICENSE](LICENSE) file, with both
+copyright lines, in any copy or app built from this code. We'd also appreciate a visible credit,
+for example in your README or About screen:
+
+> Based on [Quiet Type](https://github.com/musahyderr/quiet-type) (MIT), which is built on
+> [Handy](https://github.com/cjpais/Handy).
+
+The licence covers the code, not the name or the logo. If you publish a changed version, please
+give it a different name and logo so people don't mistake it for Quiet Type.
+
+The speech models are not ours: each keeps its maker's licence (listed in the app under
+About → Licences and in [THIRD_PARTY_NOTICES](src-tauri/resources/THIRD_PARTY_NOTICES.txt)).

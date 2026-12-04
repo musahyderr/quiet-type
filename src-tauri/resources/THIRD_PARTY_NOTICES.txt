@@ -1,11 +1,13 @@
-Orbit Voice - licences and credits
-===================================
+Quiet Type - licences and credits
+=================================
 
-Orbit Voice is based on Handy (https://github.com/cjpais/Handy).
+Quiet Type (https://github.com/musahyderr/quiet-type) is based on Handy
+(https://github.com/cjpais/Handy).
 
 MIT License
 
 Copyright (c) 2025 CJ Pais
+Copyright (c) 2026 musahyderr and the Quiet Type contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
