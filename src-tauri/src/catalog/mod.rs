@@ -37,19 +37,55 @@ const SCHEMA: u32 = 2;
 // which this fork has no agreement to use.
 const MIRRORS: &[&str] = &[];
 
-/// Handy's list order and onboarding set, keyed by catalog id. Kept from the
-/// previous generator until onboarding moves to the package's recommendations.
+/// Quiet Type hosts its own copies of the models it offers, so downloads
+/// never depend on another project's servers. Each copy is the very file the
+/// catalog lists (same name, size and SHA-256), re-uploaded to our own
+/// Hugging Face repo and pinned to the commit that holds it. Only these
+/// models are offered; every other catalog entry is dropped at load.
+/// `(catalog id, repository, revision, quant)`.
+const HOSTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "parakeet-tdt-0.6b-v3",
+        "musahyderr/parakeet-tdt-0.6b-v3-gguf",
+        "3c1256564b94ee3ef70c32ea543f6840df27b274",
+        "Q8_0",
+    ),
+    (
+        "whisper-small",
+        "musahyderr/whisper-small-gguf",
+        "f639ccca237cdc4a96fd3c117858160021af1892",
+        "Q8_0",
+    ),
+    (
+        "lang-id-voxlingua107-ecapa",
+        "musahyderr/lang-id-voxlingua107-ecapa-gguf",
+        "d2c7c3d93b3e9a1ef6953cff792be94234ee0657",
+        "F16",
+    ),
+];
+
+/// Points every hosted model at our copy and keeps only the hosted quant.
+/// Drops every other model, except the voice detector, which ships inside
+/// the app and is never downloaded.
+fn apply_hosting(root: &mut CatalogRoot) {
+    root.models.retain_mut(|m| {
+        let Some((_, repo, revision, quant)) = HOSTED.iter().find(|(id, ..)| *id == m.id) else {
+            return m.role == "vad";
+        };
+        m.repository = repo.to_string();
+        m.revision = revision.to_string();
+        m.quant = quant.to_string();
+        m.files.retain(|q, _| q == quant);
+        !m.files.is_empty()
+    });
+}
+
+/// List order and onboarding set, keyed by catalog id.
 /// `(id, rank, recommended)`: rank is the editorial sort position (lower =
 /// higher); recommended is the small badged onboarding subset.
 const HANDY_RANKING: &[(&str, u32, bool)] = &[
-    ("parakeet-unified-en-0.6b", 1, true),
-    ("canary-180m-flash", 3, true),
-    ("cohere-transcribe-03-2026", 4, true),
-    ("whisper-medium", 5, true),
-    ("Voxtral-Mini-4B-Realtime-2602", 6, false),
-    ("parakeet-tdt-0.6b-v3", 7, false),
-    ("parakeet-tdt-0.6b-v2", 8, false),
-    ("Qwen3-ASR-0.6B", 9, false),
+    ("parakeet-tdt-0.6b-v3", 1, true),
+    ("whisper-small", 2, true),
 ];
 
 #[derive(Deserialize)]
@@ -317,12 +353,13 @@ impl From<&CatalogModel> for ModelDescriptor {
 /// stays out of [`ModelDescriptor`] (mirrors, results) can
 /// be looked up separately.
 static ROOT: Lazy<CatalogRoot> = Lazy::new(|| {
-    let root: CatalogRoot = serde_json::from_str(include_str!("catalog.json"))
+    let mut root: CatalogRoot = serde_json::from_str(include_str!("catalog.json"))
         .expect("bundled catalog.json is valid JSON matching the catalog schema");
     assert_eq!(
         root.schema, SCHEMA,
         "bundled catalog.json has an unsupported schema"
     );
+    apply_hosting(&mut root);
     root
 });
 
@@ -481,6 +518,15 @@ pub fn file_in_catalog(
     })
 }
 
+/// The registry id (`"{repo_id}/{filename}"`) of an offered model, given its
+/// catalog id (e.g. `whisper-small`).
+pub fn registry_id(catalog_id: &str) -> Option<String> {
+    transcription_models()
+        .filter(|m| m.is_offered())
+        .find(|m| m.id == catalog_id)
+        .map(|m| ModelDescriptor::from(m).id)
+}
+
 /// Editorial recommended rank keyed by descriptor id (the same id the model
 /// registry uses). Built once from the catalog.
 static RANK_BY_ID: Lazy<HashMap<String, u32>> = Lazy::new(|| {
@@ -540,18 +586,30 @@ mod tests {
     }
 
     #[test]
-    fn all_flat_asr_models_are_offered_at_the_package_default() {
-        for m in transcription_models()
-            .filter(|m| m.default_file().is_some_and(|f| !f.filename.contains('/')))
-        {
-            let id = format!("{}/{}", m.repository, m.default_file().unwrap().filename);
-            let desc = CATALOG
-                .iter()
-                .find(|d| d.id == id)
-                .expect("ASR model is offered");
-            assert_eq!(desc.default_quant.as_deref(), Some(m.quant.as_str()));
-            assert_eq!(m.quant, "Q8_0");
+    fn only_our_hosted_copies_are_offered() {
+        let ids: BTreeSet<&str> = ROOT.models.iter().map(|m| m.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            BTreeSet::from([
+                "lang-id-voxlingua107-ecapa",
+                "parakeet-tdt-0.6b-v3",
+                "silero-vad-v6.2",
+                "whisper-small",
+            ])
+        );
+        assert_eq!(CATALOG.len(), 2);
+        for d in CATALOG.iter() {
+            let ModelSource::HuggingFace { repo_id, revision } = &d.source else {
+                panic!("{}: not a Hugging Face source", d.id);
+            };
+            assert!(repo_id.starts_with("musahyderr/"), "{}", d.id);
+            assert_eq!(revision.len(), 40, "{}: revision must be a commit", d.id);
+            assert_eq!(d.files.len(), 1, "{}: only the hosted quant", d.id);
+            assert!(d.id.starts_with(repo_id.as_str()));
         }
+        let detector = LANGUAGE_DETECTOR.as_ref().unwrap();
+        assert!(detector.repo_id.starts_with("musahyderr/"));
+        assert_eq!(detector.filename, "lang-id-voxlingua107-ecapa-F16.gguf");
     }
 
     #[test]
@@ -659,14 +717,22 @@ mod tests {
     }
 
     #[test]
-    fn generated_descriptions_read_naturally() {
-        let gigaam = transcription_models()
-            .find(|m| m.id == "gigaam-v3-ctc")
-            .unwrap();
-        assert!(generated_description(gigaam).starts_with("Russian speech-to-text"));
-        let whisper = transcription_models()
-            .find(|m| m.id == "whisper-tiny")
-            .unwrap();
-        assert!(generated_description(whisper).contains("-language speech-to-text with"));
+    fn registry_ids_resolve_from_catalog_ids() {
+        assert_eq!(
+            registry_id("whisper-small").as_deref(),
+            Some("musahyderr/whisper-small-gguf/whisper-small-Q8_0.gguf")
+        );
+        assert!(registry_id("parakeet-tdt-0.6b-v3").is_some());
+        assert!(registry_id("whisper-large-v3").is_none());
+        assert!(registry_id("lang-id-voxlingua107-ecapa").is_none());
+    }
+
+    #[test]
+    fn the_frontend_offers_the_same_hosted_models() {
+        let ts = include_str!("../../../src/lib/models/hosted.ts");
+        for m in transcription_models() {
+            let pair = format!("\"{}\": \"{}\"", m.id, m.repository);
+            assert!(ts.contains(&pair), "hosted.ts is missing {pair}");
+        }
     }
 }

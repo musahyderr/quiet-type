@@ -1948,6 +1948,10 @@ mod tests {
 
     #[test]
     fn spoken_languages_backfill_keeps_cantonese_on_hong_kong_forms() {
+        // Only meaningful while a model that hears Cantonese is offered.
+        if !crate::catalog::offers_language("yue") {
+            return;
+        }
         let settings = backfilled(serde_json::json!({
             "selected_language": "yue",
             "chinese_script": "traditional"

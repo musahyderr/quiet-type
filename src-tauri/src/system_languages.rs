@@ -126,7 +126,8 @@ mod tests {
         for (tags, languages) in [
             (vec!["en-US", "zh-Hant-US"], vec!["en", "zh"]),
             (vec!["zh-Hans-CN", "en-GB"], vec!["zh", "en"]),
-            (vec!["yue-Hant-HK"], vec!["yue", "en"]),
+            // No offered model hears Cantonese.
+            (vec!["yue-Hant-HK"], vec!["en"]),
             (vec!["en-US", "en-GB"], vec!["en"]),
             (
                 vec!["de-DE", "nb-NO", "no", "fr-FR", "es-ES"],

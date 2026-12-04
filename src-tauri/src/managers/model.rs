@@ -771,7 +771,8 @@ struct RetiredOnnxModel {
     /// or for GigaAM before #1088, a single `.onnx` file.
     disk_names: &'static [&'static str],
     size_mb: u64,
-    /// Hugging Face repo of the catalog model that replaces it.
+    /// Hugging Face repo of the catalog model that replaces it (one of
+    /// Quiet Type's own hosted copies).
     replacement_repo: &'static str,
 }
 
@@ -781,42 +782,42 @@ const RETIRED_ONNX_MODELS: &[RetiredOnnxModel] = &[
         name: "Parakeet V2",
         disk_names: &["parakeet-tdt-0.6b-v2-int8"],
         size_mb: 451,
-        replacement_repo: "handy-computer/parakeet-tdt-0.6b-v2-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "parakeet-tdt-0.6b-v3",
         name: "Parakeet V3",
         disk_names: &["parakeet-tdt-0.6b-v3-int8"],
         size_mb: 456,
-        replacement_repo: "handy-computer/parakeet-tdt-0.6b-v3-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "moonshine-base",
         name: "Moonshine Base",
         disk_names: &["moonshine-base"],
         size_mb: 55,
-        replacement_repo: "handy-computer/moonshine-base-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "moonshine-tiny-streaming-en",
         name: "Moonshine V2 Tiny",
         disk_names: &["moonshine-tiny-streaming-en"],
         size_mb: 31,
-        replacement_repo: "handy-computer/moonshine-streaming-tiny-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "moonshine-small-streaming-en",
         name: "Moonshine V2 Small",
         disk_names: &["moonshine-small-streaming-en"],
         size_mb: 99,
-        replacement_repo: "handy-computer/moonshine-streaming-small-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "moonshine-medium-streaming-en",
         name: "Moonshine V2 Medium",
         disk_names: &["moonshine-medium-streaming-en"],
         size_mb: 192,
-        replacement_repo: "handy-computer/moonshine-streaming-medium-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     // Orbit: SenseVoice is not offered (its licence is not cleared), so it has no
     // replacement to migrate to.
@@ -825,28 +826,28 @@ const RETIRED_ONNX_MODELS: &[RetiredOnnxModel] = &[
         name: "GigaAM v3",
         disk_names: &["giga-am-v3-int8", "giga-am-v3.int8.onnx"],
         size_mb: 151,
-        replacement_repo: "handy-computer/gigaam-v3-e2e-ctc-gguf",
+        replacement_repo: "musahyderr/whisper-small-gguf",
     },
     RetiredOnnxModel {
         id: "canary-180m-flash",
         name: "Canary 180M Flash",
         disk_names: &["canary-180m-flash"],
         size_mb: 146,
-        replacement_repo: "handy-computer/canary-180m-flash-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "canary-1b-v2",
         name: "Canary 1B v2",
         disk_names: &["canary-1b-v2"],
         size_mb: 691,
-        replacement_repo: "handy-computer/canary-1b-v2-gguf",
+        replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
     RetiredOnnxModel {
         id: "cohere-int8",
         name: "Cohere",
         disk_names: &["cohere-int8"],
         size_mb: 1708,
-        replacement_repo: "handy-computer/cohere-transcribe-03-2026-gguf",
+        replacement_repo: "musahyderr/whisper-small-gguf",
     },
 ];
 
@@ -2684,6 +2685,7 @@ mod tests {
         path
     }
 
+    #[cfg(unix)]
     fn catalog_model(id_prefix: &str) -> &'static ModelDescriptor {
         crate::catalog::CATALOG
             .iter()
@@ -2691,6 +2693,7 @@ mod tests {
             .unwrap_or_else(|| panic!("catalog has {id_prefix}"))
     }
 
+    #[cfg(unix)]
     fn hf_source(desc: &ModelDescriptor) -> (&str, &str) {
         match &desc.source {
             ModelSource::HuggingFace { repo_id, revision } => (repo_id, revision),
@@ -2745,48 +2748,6 @@ mod tests {
         assert!(hf_cached_path_in(&caches, repo, &revision, "model.gguf").is_none());
     }
 
-    #[test]
-    fn test_old_q5_is_discovered_and_survives_deleting_all_q8_copies() {
-        let desc = catalog_model("handy-computer/whisper-large-v3-gguf/");
-        let (repo, revision) = hf_source(desc);
-        let q5 = desc.files.iter().find(|f| f.quant == "Q5_K_M").unwrap();
-        let q8 = desc.default_file().unwrap();
-        assert_eq!(q8.quant, "Q8_0");
-
-        let cache = TempDir::new().unwrap();
-        let legacy = TempDir::new().unwrap();
-        let old = add_unreferenced_snapshot_file(cache.path(), repo, "unknown", &q5.filename);
-        let caches = vec![
-            Cache::new(cache.path().to_path_buf()),
-            Cache::new(legacy.path().to_path_buf()),
-        ];
-        for cache in &caches {
-            for rev in [revision, "main", "unknown"] {
-                add_unreferenced_snapshot_file(cache.path(), repo, rev, &q8.filename);
-            }
-        }
-        let readme = old.parent().unwrap().join("README.md");
-        fs::write(&readme, "unrelated file").unwrap();
-
-        let mut models = HashMap::new();
-        ModelManager::seed_catalog_models(&mut models);
-        ModelManager::discover_hf_cache_models_in(cache.path(), &mut models);
-        let info = &models[&format!("{repo}/{}", q5.filename)];
-        assert!(info.is_downloaded);
-        assert_eq!(info.name, format!("{} (Q5_K_M)", desc.name));
-        assert!(models.contains_key(&desc.id));
-
-        assert!(
-            ModelManager::delete_hf_cache_file_in(&caches, repo, revision, &q8.filename).unwrap()
-        );
-        assert!(hf_cached_paths_in(&caches, repo, revision, &q8.filename).is_empty());
-        assert_eq!(
-            hf_cached_path_in(&caches, repo, revision, &q5.filename),
-            Some(old)
-        );
-        assert!(readme.exists());
-    }
-
     /// An HF-style cached file: a snapshot symlink to a blob named after its
     /// content, so copies at several revisions can share one blob.
     #[cfg(unix)]
@@ -2831,7 +2792,7 @@ mod tests {
         // fail the delete, not report success while the model stays on disk.
         use std::os::unix::fs::PermissionsExt;
 
-        let desc = catalog_model("handy-computer/canary-180m-flash-gguf/");
+        let desc = catalog_model("musahyderr/parakeet-tdt-0.6b-v3-gguf/");
         let (repo_id, revision) = hf_source(desc);
         let filename = &desc.default_file().unwrap().filename;
         let caches_in = |cache: &TempDir| vec![Cache::new(cache.path().to_path_buf())];
@@ -3185,53 +3146,6 @@ mod tests {
         assert_eq!(same.is_recommended, default_info.is_recommended);
     }
 
-    #[test]
-    fn test_discover_catalog_alternate_quant_in_models_dir() {
-        // A real catalog model with more than one quant.
-        let desc = crate::catalog::CATALOG
-            .iter()
-            .find(|d| d.files.len() > 1)
-            .expect("catalog offers multi-quant models");
-        let default_filename = default_quant_file(&desc.files, desc.default_quant.as_deref())
-            .unwrap()
-            .filename
-            .clone();
-        let alt = desc
-            .files
-            .iter()
-            .find(|f| f.filename != default_filename)
-            .unwrap();
-
-        let temp_dir = TempDir::new().unwrap();
-        // Content is never probed for catalog-matched files, so empty files do.
-        fs::write(temp_dir.path().join(&alt.filename), b"").unwrap();
-        fs::write(temp_dir.path().join(&default_filename), b"").unwrap();
-
-        let mut models = HashMap::new();
-        ModelManager::seed_catalog_models(&mut models);
-        let seeded = models.len();
-        ModelManager::discover_custom_transcribe_models(temp_dir.path(), &mut models).unwrap();
-
-        // The alternate quant surfaces as a catalog-grade HF entry…
-        let ModelSource::HuggingFace { repo_id, .. } = &desc.source else {
-            panic!("catalog descriptors are HF-sourced");
-        };
-        let alt_id = format!("{}/{}", repo_id, alt.filename);
-        let info = models.get(&alt_id).expect("alternate quant discovered");
-        assert_eq!(info.name, format!("{} ({})", desc.name, alt.quant));
-        assert_eq!(info.description, desc.description);
-        assert!(info.is_downloaded);
-        assert!(!info.is_custom);
-        assert!(matches!(info.source, ModelSource::HuggingFace { .. }));
-        assert!(ModelManager::disappears_when_missing(info));
-
-        // …while the default-quant file dedups onto its seeded entry: exactly
-        // one new id, and no filename-stem custom entries for either file.
-        assert_eq!(models.len(), seeded + 1);
-        assert!(!models.contains_key(alt.filename.trim_end_matches(".gguf")));
-        assert!(!models.contains_key(default_filename.trim_end_matches(".gguf")));
-    }
-
     fn push_gguf_str(out: &mut Vec<u8>, val: &str) {
         out.extend_from_slice(&(val.len() as u64).to_le_bytes());
         out.extend_from_slice(val.as_bytes());
@@ -3263,17 +3177,16 @@ mod tests {
         // HF repo ids are case-insensitive, so another tool can cache a catalog
         // repo under other casing. On a case-sensitive filesystem only that
         // casing finds the file again, so it must not take the catalog's.
-        let filename = "Qwen3-ASR-0.6B-Q8_0.gguf";
-        let folder_repo = "handy-computer/qwen3-asr-0.6b-gguf";
-        assert!(crate::catalog::file_in_catalog(
-            filename,
-            Some("handy-computer/Qwen3-ASR-0.6B-gguf")
-        )
-        .is_some());
+        let filename = "whisper-small-Q8_0.gguf";
+        let folder_repo = "MusaHyderr/Whisper-Small-GGUF";
+        assert!(
+            crate::catalog::file_in_catalog(filename, Some("musahyderr/whisper-small-gguf"))
+                .is_some()
+        );
 
         let cache = TempDir::new().unwrap();
         let path = add_cached_model(cache.path(), folder_repo, "main", filename);
-        write_synthetic_gguf(&path, "qwen3_asr", &["en", "zh"]);
+        write_synthetic_gguf(&path, "whisper", &["en", "zh"]);
 
         let mut models = HashMap::new();
         ModelManager::discover_hf_cache_models_in(cache.path(), &mut models);

@@ -27,15 +27,25 @@ SOFTWARE.
 
 Speech models (downloaded by the app on request; not part of the installer)
 --------------------------------------------------------------------------
-- Parakeet TDT 0.6B (v2, v3) and other Parakeet/Canary models by NVIDIA,
-  licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
-  Converted to GGUF format for on-device use; the weights are otherwise unchanged.
+Quiet Type downloads these from its own copies on Hugging Face
+(https://huggingface.co/musahyderr). Each copy is the GGUF conversion
+published by the Handy project (https://huggingface.co/handy-computer),
+byte for byte; the weights are otherwise unchanged.
+
+- Parakeet TDT 0.6B v3 by NVIDIA, licensed under CC-BY-4.0
+  (https://creativecommons.org/licenses/by/4.0/).
   Source: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
-- Whisper by OpenAI, MIT License, Copyright (c) 2022 OpenAI.
-  Source: https://github.com/openai/whisper ; files from
-  https://huggingface.co/ggerganov/whisper.cpp and GGUF conversions.
-- Other offered models keep the licence shown for them in the app
-  (Apache-2.0, MIT or CC-BY-4.0 only).
+  Copy: https://huggingface.co/musahyderr/parakeet-tdt-0.6b-v3-gguf
+- Whisper Small by OpenAI, licensed under Apache-2.0
+  (https://www.apache.org/licenses/LICENSE-2.0).
+  Source: https://huggingface.co/openai/whisper-small
+  Copy: https://huggingface.co/musahyderr/whisper-small-gguf
+- VoxLingua107 ECAPA-TDNN language identification by SpeechBrain, licensed
+  under Apache-2.0. Used to detect the spoken language.
+  Source: https://huggingface.co/speechbrain/lang-id-voxlingua107-ecapa
+  Copy: https://huggingface.co/musahyderr/lang-id-voxlingua107-ecapa-gguf
+- Silero VAD v6 by Silero Team, MIT License. Bundled in the installer to
+  detect speech. Source: https://github.com/snakers4/silero-vad
 
 Fonts
 -----

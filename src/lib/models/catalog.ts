@@ -11,15 +11,14 @@ import {
   type MachineTier,
 } from "@handy-computer/models";
 import type { GradeLetter } from "@/components/shared/GradeChip";
+import { HOSTED_ASR } from "./hosted";
 
 export type { CatalogModel, MachineTier };
 
 const M = catalog.methodology;
 
-/** Curated speech models. */
-export const CURATED_ASR: CatalogModel[] = catalog.curatedModels.filter(
-  (m) => m.role === "asr",
-);
+/** Curated speech models that Quiet Type offers. */
+export const CURATED_ASR: CatalogModel[] = HOSTED_ASR.filter((m) => m.curated);
 
 /** Measured word (or character) error for one language, in percent. */
 export const errorFor = (

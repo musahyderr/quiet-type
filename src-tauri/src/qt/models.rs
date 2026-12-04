@@ -1,8 +1,7 @@
 //! Quiet Type: switch to the speech model that suits the chosen language.
 //!
 //! Picking Hindi or Urdu switches to Whisper (Parakeet cannot write those
-//! scripts); picking English switches back to an English Parakeet model, which
-//! is faster. "Auto" and other languages leave the current model alone. Only
+//! scripts); picking English switches back to Parakeet, which is faster. "Auto" and other languages leave the current model alone. Only
 //! models that are already downloaded are used, so this never starts a download.
 
 use std::sync::Arc;
@@ -13,27 +12,30 @@ use tauri::{AppHandle, Manager};
 use crate::managers::model::ModelManager;
 use crate::settings;
 
-/// Models to try for a language, best first.
+/// Catalog ids of the models to try for a language, best first.
 pub(crate) fn preferred_models(language: &str) -> &'static [&'static str] {
     match language {
-        "hi" | "ur" => &[
-            "whisper-small",
-            "whisper-large-v3-turbo",
-            "whisper-medium",
-            "whisper-large-v3",
-        ],
-        "en" => &["parakeet-unified-en-0.6b", "parakeet-tdt-0.6b-v3"],
+        "hi" | "ur" => &["whisper-small"],
+        "en" => &["parakeet-tdt-0.6b-v3"],
         _ => &[],
     }
+}
+
+/// Registry ids (what the model manager and settings use) of the preferred
+/// models for `language` that Quiet Type offers.
+fn preferred_registry_ids(language: &str) -> Vec<String> {
+    preferred_models(language)
+        .iter()
+        .filter_map(|id| crate::catalog::registry_id(id))
+        .collect()
 }
 
 /// The first preferred model for `language` that is downloaded.
 fn downloaded_model_for(app: &AppHandle, language: &str) -> Option<String> {
     let models = app.state::<Arc<ModelManager>>();
-    preferred_models(language)
-        .iter()
+    preferred_registry_ids(language)
+        .into_iter()
         .find(|id| models.get_model_info(id).is_some_and(|m| m.is_downloaded))
-        .map(|id| id.to_string())
 }
 
 /// Called after the language changes (settings window or tray). Loads in the
@@ -60,7 +62,7 @@ pub fn switch_for_language(app: &AppHandle, language: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::preferred_models;
+    use super::{preferred_models, preferred_registry_ids};
 
     #[test]
     fn hindi_and_urdu_prefer_whisper_small() {
@@ -77,5 +79,16 @@ mod tests {
     fn auto_and_other_languages_do_not_switch() {
         assert!(preferred_models("auto").is_empty());
         assert!(preferred_models("fr").is_empty());
+    }
+
+    #[test]
+    fn every_preferred_model_is_offered() {
+        for language in ["hi", "ur", "en"] {
+            assert_eq!(
+                preferred_registry_ids(language).len(),
+                preferred_models(language).len(),
+                "{language}"
+            );
+        }
     }
 }

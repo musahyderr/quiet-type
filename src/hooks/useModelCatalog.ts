@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import {
@@ -8,6 +8,7 @@ import {
   type CatalogModel,
 } from "@/lib/models/catalog";
 import { makeGrading } from "@/lib/models/grading";
+import { hostedRepoOf } from "@/lib/models/hosted";
 import { repoIdOf } from "@/lib/models/retired";
 import { useMachineTier } from "./useMachineTier";
 
@@ -29,11 +30,17 @@ export const useModelCatalog = (languages: string[]) => {
     return map;
   }, [infos]);
 
-  const infoFor = (model: CatalogModel) => infoByRepo.get(model.repository);
+  const infoFor = useCallback(
+    (model: CatalogModel): ModelInfo | undefined => {
+      const repo = hostedRepoOf(model);
+      return repo ? infoByRepo.get(repo) : undefined;
+    },
+    [infoByRepo],
+  );
 
   const offered = useMemo(
-    () => CURATED_ASR.filter((m) => infoByRepo.has(m.repository)),
-    [infoByRepo],
+    () => CURATED_ASR.filter((m) => !!infoFor(m)),
+    [infoFor],
   );
 
   // Keyed by the codes: callers may pass a new array every render.
@@ -44,8 +51,8 @@ export const useModelCatalog = (languages: string[]) => {
   );
 
   const picks = useMemo(
-    () => picksFor(langs, (m) => infoByRepo.has(m.repository)),
-    [langs, infoByRepo],
+    () => picksFor(langs, (m) => !!infoFor(m)),
+    [langs, infoFor],
   );
 
   const groups = useMemo(
@@ -60,7 +67,7 @@ export const useModelCatalog = (languages: string[]) => {
 
   /** A catalog model for a ModelInfo id (the backend's), if it's offered. */
   const catalogFor = (infoId: string): CatalogModel | undefined =>
-    offered.find((m) => infoByRepo.get(m.repository)?.id === infoId);
+    offered.find((m) => infoFor(m)?.id === infoId);
 
   return { tier, offered, picks, groups, grading, infoFor, catalogFor };
 };

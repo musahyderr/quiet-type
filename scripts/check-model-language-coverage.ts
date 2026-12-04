@@ -1,11 +1,5 @@
-import catalog from "../src-tauri/src/catalog/catalog.json";
 import { LANGUAGES, supportsLanguage } from "../src/lib/constants/languages.ts";
-
-interface CatalogModel {
-  name: string;
-  role: string;
-  languages?: string[];
-}
+import { HOSTED_ASR } from "../src/lib/models/hosted.ts";
 
 const failures: string[] = [];
 
@@ -22,11 +16,8 @@ for (const [a, b] of [
   }
 }
 
-// Only transcription models reach the language picker; the catalog also lists
-// the language-ID, VAD and diarization models transcribe.cpp publishes.
-const transcriptionModels = (catalog.models as CatalogModel[]).filter(
-  (model) => model.role === "asr",
-);
+// Only the speech models Quiet Type offers reach the language picker.
+const transcriptionModels = HOSTED_ASR;
 
 for (const model of transcriptionModels) {
   for (const modelLanguage of model.languages ?? []) {
