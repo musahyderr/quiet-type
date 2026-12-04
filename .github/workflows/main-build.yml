@@ -1,0 +1,174 @@
+name: "Main Branch Build"
+
+# Runs the full cross-platform build on every push to main so breakage is
+# caught before a manual release is triggered. Artifacts are kept for 30 days
+# so any commit on main has a downloadable, testable build.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Orbit: laptops only for now.
+          # Windows x64 covers Windows 10 and 11 (and runs on Windows 11 ARM laptops through emulation).
+          - platform: "windows-latest"
+            args: ""
+            target: "x86_64-pc-windows-msvc"
+          # Apple-silicon Macs (M1 and newer).
+          - platform: "macos-latest" # Apple-silicon runner; macos-26 runners often have no capacity
+            args: "--target aarch64-apple-darwin"
+            target: "aarch64-apple-darwin"
+
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: ${{ matrix.platform }}
+      target: ${{ matrix.target }}
+      build-args: ${{ matrix.args }}
+      upload-artifacts: true
+      sign-binaries: false # Orbit: no signing certificates yet
+    secrets: inherit
+
+  # ---- Quiet Type proof checks (results go into trust.json) ----
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Only allowed internet addresses in the code
+        id: hosts
+        continue-on-error: true
+        run: python3 scripts/check_network_hosts.py --json network.json
+      - name: Licences of every Rust library
+        id: licences
+        continue-on-error: true
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+          command: check licenses sources
+      - name: Known security holes in Rust libraries (RustSec)
+        id: advisories
+        continue-on-error: true
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+          command: check advisories
+      - uses: oven-sh/setup-bun@v2
+      - name: Known security holes in interface libraries that ship
+        id: npm
+        continue-on-error: true
+        run: |
+          bun install --frozen-lockfile
+          bun audit --prod --audit-level=high  # libraries that ship in the app (dev tools excluded)
+      - name: Save results
+        if: always()
+        run: |
+          cat > checks.json <<JSON
+          {"hosts":"${{ steps.hosts.outcome }}","licences":"${{ steps.licences.outcome }}","advisories":"${{ steps.advisories.outcome }}","npm":"${{ steps.npm.outcome }}"}
+          JSON
+          cat checks.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: proof-checks
+          path: |
+            checks.json
+            network.json
+      - name: Fail if a check failed
+        if: steps.hosts.outcome != 'success' || steps.licences.outcome != 'success' || steps.advisories.outcome != 'success' || steps.npm.outcome != 'success'
+        run: exit 1
+
+  offline-proof:
+    # Install the Windows build, cut the app off from the internet with a firewall
+    # rule, speak a sentence with Windows' built-in offline voice and require the words back.
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: quiet-type-x86_64-pc-windows-msvc
+          path: dist
+      - name: Install Quiet Type silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "QuietType"
+          $p = Start-Process $setup.FullName -ArgumentList @("/S", "/D=$dir") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "install failed: $($p.ExitCode)" }
+          $exe = Join-Path $dir "quiet-type.exe"
+          if (-not (Test-Path $exe)) { throw "quiet-type.exe not installed" }
+          "QT_EXE=$exe" | Out-File $env:GITHUB_ENV -Append
+      - name: Download a small speech model (before the internet is blocked)
+        shell: pwsh
+        run: |
+          $env:HF_HOME = Join-Path $env:RUNNER_TEMP "hf"
+          "HF_HOME=$env:HF_HOME" | Out-File $env:GITHUB_ENV -Append
+          pip install --quiet huggingface_hub
+          $id = python scripts/ci_fetch_model.py whisper-tiny.en
+          "QT_MODEL=$id" | Out-File $env:GITHUB_ENV -Append
+      - name: Make a test recording with Windows' offline voice
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+          $s.SetOutputToWaveFile((Join-Path $env:RUNNER_TEMP "test.wav"), $fmt)
+          $s.Speak("The quick brown fox jumps over the lazy dog. Quiet Type works without the internet.")
+          $s.Dispose()
+      - name: Block the app's internet and transcribe
+        id: offline
+        shell: pwsh
+        run: |
+          New-NetFirewallRule -DisplayName "Block Quiet Type" -Direction Outbound -Program $env:QT_EXE -Action Block | Out-Null
+          $out = & $env:QT_EXE -f (Join-Path $env:RUNNER_TEMP "test.wav") --model $env:QT_MODEL --json | Out-String
+          Write-Host $out
+          $line = ($out -split "`n" | Where-Object { $_.Trim().StartsWith("{") } | Select-Object -Last 1)
+          $text = ($line | ConvertFrom-Json).text.ToLower()
+          $hits = @("quick", "brown", "fox", "lazy", "dog", "internet") | Where-Object { $text.Contains($_) }
+          Write-Host "Recognised words: $($hits -join ', ')"
+          if ($hits.Count -lt 4) { throw "offline transcription did not return the test sentence" }
+          @{ text = $text; words = $hits.Count } | ConvertTo-Json | Out-File offline.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: offline-proof
+          path: offline.json
+          if-no-files-found: ignore
+
+  trust:
+    # Collect every check into trust.json (kept as a build artifact).
+    needs: [build, checks, offline-proof]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: Write trust.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" --paginate > jobs.json
+          python3 scripts/write_trust_json.py jobs.json artifacts trust.json
+          cat trust.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trust
+          path: trust.json

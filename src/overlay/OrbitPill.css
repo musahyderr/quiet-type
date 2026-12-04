@@ -1,0 +1,265 @@
+/* Orbit: soft grey glass with a living rainbow glow (drawn by OrbitOrb.tsx).
+   Two designs, chosen in Settings > Advanced > Orbit pill design:
+     caret - a silver bead at the end of the words
+     bloom - a halftone dot sphere beside the words
+   Words sit top-left in a clean sans and brighten from grey to white once
+   confirmed. Loaded after RecordingOverlay.css and only restyles it; behaviour
+   stays Handy's. */
+
+:root {
+  --orbit-word-dim: #a7aab2; /* guessed words */
+  --orbit-word: #ececee; /* confirmed words */
+  --orbit-ui:
+    "Segoe UI Variable Text", "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --s-font: var(--orbit-ui);
+
+  /* Transparent margin around the card (room for its shadow and for the
+     mercury drop, which may swell past the card). Must match ORBIT_GLOW_PAD in
+     src-tauri/src/overlay.rs and stay larger than --orbit-bleed. */
+  --orbit-glow-pad: 34px;
+  /* How far the drawing canvas reaches past the card on every side, so the
+     drop is never cut off. Must match BLEED in OrbitOrb.tsx. */
+  --orbit-bleed: 30px;
+
+  /* It starts as a round orb (40 x 40) and morphs into the card as words come. */
+  --ov-rest-w: 40px;
+  --ov-pill-w: 40px;
+  --ov-work-w: 180px;
+  --ov-open-w: 300px;
+  --ov-base-h: 40px; /* ROW_H in OrbitOrb.tsx */
+  --ov-cap-max-h: 60px;
+}
+
+.ov-stage {
+  padding: var(--orbit-glow-pad);
+  box-sizing: border-box;
+}
+
+/* Soft grey glass, like the reference: not a heavy black box. */
+.scard {
+  --color-text: var(--orbit-word);
+  --s-muted: rgba(236, 236, 238, 0.6);
+  --s-faint: rgba(236, 236, 238, 0.45);
+  --s-hair: rgba(255, 255, 255, 0.1);
+  --s-accent-soft: rgba(255, 255, 255, 0.18);
+  --notice: #ffcf70;
+
+  position: relative;
+  isolation: isolate;
+  max-width: calc(100vw - 2 * var(--orbit-glow-pad));
+  /* Don't cut off the mercury drop at the card's edge (Handy's card clips).
+     Words and controls keep their own clipping below and in .stext-clip. */
+  overflow: visible;
+  background: transparent; /* the glass lives on ::before so it can fade */
+  border: 0;
+  border-radius: 999px;
+  /* No light outline: a soft shadow outside only. */
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  transition:
+    width 520ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 520ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.scard.open {
+  border-radius: 20px;
+}
+/* At the start there is no card at all: just the free mercury drop. The glass,
+   its shadow and the controls grow in as the card opens (Escape still cancels). */
+/* Glass: a slightly cool, layered grey with depth at the bottom. */
+.scard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* Frost: a fine, still noise over the grey so it reads as frosted glass.
+     (A true blur of what is behind the card is not possible in this window.) */
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    linear-gradient(
+      180deg,
+      rgba(66, 68, 76, 0.95) 0%,
+      rgba(44, 45, 51, 0.95) 55%,
+      rgba(34, 35, 40, 0.96) 100%
+    );
+  background-size:
+    120px 120px,
+    auto;
+  box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.18);
+  transition: opacity 360ms ease 80ms;
+}
+.scard:not(.open):not(.working):not(.cworking):not(.cnotice) {
+  box-shadow: none;
+}
+.scard:not(.open):not(.working):not(.cworking):not(.cnotice)::before,
+.scard:not(.open):not(.working):not(.cworking):not(.cnotice) > .orbit-gloss {
+  opacity: 0;
+}
+.scard:not(.open):not(.working):not(.cworking):not(.cnotice) .sbase > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.scard > .orbit-gloss {
+  transition: opacity 320ms ease 120ms;
+}
+.sbase > * {
+  transition: opacity 220ms ease 160ms;
+}
+/* Smooth morph from drop to card: width and corners on one soft curve, the
+   glass and its shadow fading in just behind. */
+.scard {
+  transition:
+    width 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 360ms ease 80ms;
+}
+.scard.working {
+  border-radius: 999px;
+}
+.scard.level-error {
+  --notice: #ff9b9b;
+}
+
+.stext {
+  transition:
+    grid-template-rows 520ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 300ms ease 140ms;
+}
+
+.scard .sbase {
+  overflow: hidden;
+}
+.scard > .orbit-waves {
+  position: absolute;
+  inset: calc(-1 * var(--orbit-bleed));
+  width: calc(100% + 2 * var(--orbit-bleed));
+  height: calc(100% + 2 * var(--orbit-bleed));
+  z-index: 0;
+  pointer-events: none;
+  /* Square: OrbitOrb.tsx clips the glow to the card itself; the drop is free. */
+  border-radius: 0;
+}
+.scard > .orbit-gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  /* Glass sheen: a soft light across the top half and a faint diagonal
+     reflection, both inside the card, over the colours too. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      rgba(255, 255, 255, 0) 56%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 255, 0.05) 42%,
+      rgba(255, 255, 255, 0) 54%
+    );
+}
+.scard > .stext,
+.scard > .sbase {
+  position: relative;
+  z-index: 2;
+}
+
+/* The canvas carries the motion; hide Handy's bars, dot, spinner and timer. */
+.swave,
+.sdot,
+.sspinner {
+  visibility: hidden;
+}
+.stimer {
+  display: none;
+}
+
+/* Words: clean sans, top-left, like the reference. */
+.stext-cap {
+  font-family: var(--orbit-ui);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  text-align: left;
+  color: var(--orbit-word);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  padding: 12px 18px 4px;
+}
+/* Bloom keeps the left side for the dot sphere. */
+:root[data-orbit-design="bloom"] .scard.open .stext-cap {
+  padding-left: 60px; /* BLOOM_GUTTER in OrbitOrb.tsx, plus a little air */
+}
+.stext-cap .ndetail,
+.stext-cap .sloading {
+  font-size: 12px;
+  color: var(--s-muted);
+}
+/* Each word types itself in: a soft-edged reveal sweeping left to right, timed
+   per word by OrbitLiveWords (--type-delay, --type-dur). Guessed words are grey
+   and turn white once confirmed. */
+.stext-cap .ow {
+  display: inline-block;
+  white-space: pre;
+  transition: color 380ms ease;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  animation: orbit-type var(--type-dur, 200ms) linear var(--type-delay, 0ms)
+    both;
+}
+.stext-cap .ow.tentative {
+  color: var(--orbit-word-dim);
+}
+.stext-cap .ow.committed {
+  color: var(--orbit-word);
+}
+@keyframes orbit-type {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+/* The caret design's bead is the cursor, so Handy's blinking caret steps aside. */
+:root[data-orbit-design="caret"] .scaret {
+  display: none;
+}
+.scaret {
+  background: rgba(236, 236, 238, 0.8);
+  width: 1.5px;
+}
+
+.sx {
+  width: 22px;
+  height: 22px;
+  color: rgba(236, 236, 238, 0.78);
+  background: rgba(255, 255, 255, 0.1);
+}
+.sx:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+.swork-label,
+.nlabel {
+  font-family: var(--orbit-ui);
+  font-size: 12px;
+  color: var(--s-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stext-cap .ow {
+    animation: none;
+  }
+}

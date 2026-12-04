@@ -1,0 +1,97 @@
+{
+  "_about": "Every internet address written in Quiet Type's code, and why it is there. scripts/check_network_hosts.py fails the build if the code gains an address that is not listed here. 'contacts' says whether the app ever connects to it.",
+  "hosts": {
+    "huggingface.co": {
+      "contacts": "yes, only when you choose to download a speech model",
+      "why": "Speech models are downloaded once from Hugging Face; after that the app works offline."
+    },
+    "support.apple.com": {
+      "contacts": "only if you click the help link (opens your browser)",
+      "why": "Apple's guide to Secure Keyboard Entry, linked from a macOS warning."
+    },
+    "v2.tauri.app": {
+      "contacts": "only if you click the help link (opens your browser)",
+      "why": "Linux setup help (Linux builds are not offered yet)."
+    },
+    "api.openai.com": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list; every request is refused in src-tauri/src/llm_client.rs."
+    },
+    "api.anthropic.com": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "api.groq.com": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "api.cerebras.ai": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "api.deepseek.com": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "api.z.ai": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "openrouter.ai": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "bedrock-mantle.us-east-1.api.aws": {
+      "contacts": "never: blocked in code",
+      "why": "Upstream AI post-processing provider list (blocked)."
+    },
+    "github.com": {
+      "contacts": "never",
+      "why": "Text of a request header in the blocked AI code."
+    },
+    "www.w3.org": {
+      "contacts": "never",
+      "why": "SVG namespace name inside icon code, not a connection."
+    },
+    "localhost": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "LOCALHOST": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "llm.localhost": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "localhost.example.com": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "example.com": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "user": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "127.0.0.1": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "127.1.2.3": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "192.168.1.5": {
+      "contacts": "never",
+      "why": "Test data in unit tests."
+    },
+    "schema.tauri.app": {
+      "contacts": "never",
+      "why": "Address of the config file's format description, used only by code editors."
+    }
+  }
+}

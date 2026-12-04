@@ -1,0 +1,25 @@
+import React from "react";
+import { Trans } from "react-i18next";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { ExternalLink } from "lucide-react";
+import { TextLink } from "../ui/TextLink";
+
+// Quiet Type: Linux is not shipped yet; point at the system packages the app needs.
+const LINUX_SETUP_URL = "https://v2.tauri.app/start/prerequisites/#linux";
+
+/** Linux footer hint linking the setup guide; shortcuts and pasting vary by desktop. */
+export const LinuxGuide: React.FC<{
+  i18nKey: "onboarding.linux.tryIt" | "onboarding.linux.done";
+}> = ({ i18nKey }) => (
+  <Trans i18nKey={i18nKey} components={{ guide: <GuideLink /> }} />
+);
+
+const GuideLink: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <TextLink
+    className="inline-flex items-center gap-[3px]"
+    onClick={() => openUrl(LINUX_SETUP_URL).catch(console.error)}
+  >
+    {children}
+    <ExternalLink className="size-[11px]" aria-hidden="true" />
+  </TextLink>
+);

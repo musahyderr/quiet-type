@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- Orbit dev-only: preview the recording pill in a normal browser with fake app events.
+     Open http://localhost:1420/src/overlay/preview.html while `bun x vite` runs. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pill Preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #e9e8ef;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      .frame {
+        position: absolute;
+        left: 50%;
+        top: 40px;
+        translate: -50% 0;
+        /* The streaming overlay window: OVERLAY_STREAM_* in overlay.rs. */
+        width: 468px;
+        height: 204px;
+        outline: 1px dashed #999;
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 10px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      button {
+        font: inherit;
+        padding: 6px 10px;
+      }
+    </style>
+    <script>
+      // Minimal stand-in for Tauri's IPC so the overlay's listeners work in a browser.
+      (() => {
+        const callbacks = {},
+          listeners = {};
+        let next = 1;
+        window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+        window.__TAURI_INTERNALS__ = {
+          metadata: {
+            currentWindow: { label: "recording_overlay" },
+            currentWebview: {
+              label: "recording_overlay",
+              windowLabel: "recording_overlay",
+            },
+          },
+          transformCallback(cb) {
+            const id = next++;
+            callbacks[id] = cb;
+            return id;
+          },
+          unregisterCallback(id) {
+            delete callbacks[id];
+          },
+          convertFileSrc: (p) => p,
+          async invoke(cmd, args) {
+            if (cmd === "plugin:event|listen") {
+              (listeners[args.event] ||= []).push(args.handler);
+              return args.handler;
+            }
+            if (cmd === "get_app_settings")
+              return {
+                overlay_position: "bottom",
+                app_language: "en",
+                theme: "system",
+              };
+            if (cmd === "plugin:os|locale") return "en-US";
+            return null;
+          },
+        };
+        window.fakeEmit = (event, payload) =>
+          (listeners[event] || []).forEach((id) =>
+            callbacks[id]?.({ event, id: 0, payload }),
+          );
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="frame"><div id="root"></div></div>
+    <div class="bar">
+      <button onclick="demo.live()">Live words</button>
+      <button onclick="demo.loud()">Louder</button>
+      <button onclick="demo.minimal()">Minimal pill</button>
+      <button onclick="demo.hide()">Hide</button>
+    </div>
+    <script type="module" src="/src/overlay/main.tsx"></script>
+    <script>
+      const words =
+        "The Q10 value was close to two below the optimum which fits the Michaelis Menten model".split(
+          " ",
+        );
+      let timers = [];
+      window.gain = 0.5;
+      const clear = () => {
+        timers.forEach(clearInterval);
+        timers = [];
+      };
+      const levels = () =>
+        timers.push(
+          setInterval(() => {
+            const t = performance.now() / 300;
+            fakeEmit(
+              "mic-level",
+              Array.from({ length: 16 }, (_, i) =>
+                Math.max(0, window.gain * (0.5 + 0.5 * Math.sin(t + i * 0.7))),
+              ),
+            );
+          }, 42),
+        );
+      window.demo = {
+        live() {
+          clear();
+          fakeEmit("show-overlay", "streaming");
+          setTimeout(() => fakeEmit("recording-ready"), 150);
+          levels();
+          let n = 0;
+          timers.push(
+            setInterval(() => {
+              n = Math.min(words.length, n + 1);
+              const done = Math.max(0, n - 3);
+              fakeEmit("stream-text-event", {
+                committed: words.slice(0, done).join(" "),
+                tentative: words.slice(done, n).join(" "),
+              });
+              if (n === words.length) {
+                clear();
+                fakeEmit("stream-phase-event", {
+                  phase: "working",
+                  kind: "transcribing",
+                });
+              }
+            }, 350),
+          );
+        },
+        minimal() {
+          clear();
+          fakeEmit("show-overlay", "recording");
+          setTimeout(() => fakeEmit("recording-ready"), 150);
+          levels();
+          timers.push(
+            setTimeout(() => fakeEmit("show-overlay", "transcribing"), 2500),
+          );
+        },
+        loud() {
+          window.gain = window.gain > 0.6 ? 0.5 : 1;
+        },
+        hide() {
+          clear();
+          fakeEmit("hide-overlay");
+        },
+      };
+    </script>
+  </body>
+</html>

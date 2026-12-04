@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Orbit dev-only: preview the settings look (hero drop, cards, sidebar) in a browser. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orbit Settings Preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from "react";
+      import ReactDOM from "react-dom/client";
+      import "/src/App.css";
+      import "/src/styles/orbit.css";
+      import OrbitHero from "/src/components/orbit/OrbitHero.tsx";
+      import HandyTextLogo from "/src/components/icons/HandyTextLogo.tsx";
+      import HandyMascot from "/src/components/icons/HandyMascot.tsx";
+      const h = React.createElement;
+      const row = (title, desc, right) =>
+        h(
+          "div",
+          { className: "flex items-center justify-between px-4 p-3" },
+          h(
+            "div",
+            null,
+            h("div", { className: "text-sm font-medium" }, title),
+            h("div", { className: "text-xs text-ink-3" }, desc),
+          ),
+          right,
+        );
+      const card = (title, rows) =>
+        h(
+          "div",
+          { className: "space-y-2" },
+          h(
+            "div",
+            { className: "px-4" },
+            h(
+              "h2",
+              {
+                className:
+                  "text-xs font-medium text-ink-3 uppercase tracking-wide",
+              },
+              title,
+            ),
+          ),
+          h(
+            "div",
+            {
+              className:
+                "orbit-card bg-background border border-line rounded-xl",
+            },
+            h("div", { className: "divide-y divide-line" }, ...rows),
+          ),
+        );
+      const nav = (label, active) =>
+        h(
+          "div",
+          {
+            className:
+              "flex gap-2 items-center p-2 w-full rounded-lg " +
+              (active ? "orbit-nav-active" : "opacity-85"),
+          },
+          h("p", { className: "text-sm font-medium" }, label),
+        );
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        h(
+          "div",
+          { className: "flex h-screen" },
+          h(
+            "div",
+            {
+              className:
+                "orbit-sidebar flex flex-col w-40 h-full border-e border-line items-center px-2",
+            },
+            h(HandyTextLogo, { width: 120, className: "m-4" }),
+            h(
+              "div",
+              {
+                className:
+                  "flex flex-col w-full items-center gap-1 pt-2 border-t border-line",
+              },
+              nav("General", true),
+              nav("History"),
+              nav("Models"),
+              nav("Advanced"),
+              nav("About"),
+            ),
+          ),
+          h(
+            "div",
+            { className: "flex-1 overflow-auto p-6" },
+            h(
+              "div",
+              { className: "max-w-3xl w-full mx-auto space-y-6" },
+              h(OrbitHero),
+              card("General", [
+                row(
+                  "Transcribe shortcut",
+                  "Hold to talk",
+                  h(
+                    "kbd",
+                    {
+                      className: "text-xs px-2 py-1 rounded border border-line",
+                    },
+                    "Right Ctrl",
+                  ),
+                ),
+                row(
+                  "Activation",
+                  "Hold or tap",
+                  h("span", { className: "text-xs" }, "Hold or toggle"),
+                ),
+              ]),
+              card("Languages", [
+                row(
+                  "Languages you speak",
+                  "English, Hindi, Urdu",
+                  h(
+                    "button",
+                    {
+                      className: "text-xs px-3 py-1 rounded-md text-white",
+                      style: { background: "var(--color-background-ui)" },
+                    },
+                    "Edit",
+                  ),
+                ),
+              ]),
+              h(
+                "div",
+                { style: { width: 60 } },
+                h(HandyMascot, { className: "w-full" }),
+              ),
+            ),
+          ),
+        ),
+      );
+    </script>
+  </body>
+</html>

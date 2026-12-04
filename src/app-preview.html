@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Orbit dev-only: run the real settings app in a browser with stand-ins for
+     the desktop app's functions, to review the interface. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Orbit App Preview</title></head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import settings from "/src/orbit-preview-settings.json";
+      const callbacks = {}; let next = 1;
+      window.__TAURI_OS_PLUGIN_INTERNALS__ = { platform: "windows", os_type: "windows", family: "windows", version: "10.0", arch: "x86_64", eol: "\r\n", exe_extension: "exe" };
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      const listy = /(models|devices|history|entries|languages|notices|list|bindings|providers|catalog)/;
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main", windowLabel: "main" } },
+        transformCallback(cb) { const id = next++; callbacks[id] = cb; return id; },
+        unregisterCallback(id) { delete callbacks[id]; },
+        convertFileSrc: (p) => p,
+        async invoke(cmd, args) {
+          if (cmd === "plugin:event|listen") return args.handler;
+          if (cmd === "get_app_settings") return settings;
+          if (cmd === "get_current_model") return settings.selected_model;
+          if (cmd === "plugin:app|version") return "0.10.2";
+          if (cmd.startsWith("plugin:")) return null;
+          if (listy.test(cmd)) return [];
+          return null;
+        },
+      };
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
