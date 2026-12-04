@@ -1,5 +1,6 @@
-// Quiet Type: the app mark, a liquid-mercury splatter "Q" with a rainbow caught in
-// the metal (rendered by scripts/render_logo.py; same artwork as the app icon).
+// Quiet Type: the app mark, the recording pill's mercury drop melted into a filled
+// "Q" with a rainbow in the metal (rendered by scripts/render_brand.py; same
+// artwork as the app icon).
 import React from "react";
 import mark from "../../assets/quiet-type-q.png";
 
