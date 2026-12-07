@@ -1,7 +1,12 @@
 """Tests for make_update_manifest.py. Run: python -m unittest scripts/test_make_update_manifest.py"""
 
 import base64
+import io
+import plistlib
+import struct
 import sys
+import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -66,6 +71,104 @@ class InstallerChecks(unittest.TestCase):
     def test_refuses_empty_public_key(self):
         with self.assertRaises(m.ReleaseError):
             m.require_pubkey({"plugins": {"updater": {"pubkey": ""}}})
+
+
+ARM64 = 0x0100000C
+X86_64 = 0x01000007
+
+
+def make_mac_update(folder: Path, name: str, version: str = "0.10.3", cpu: int | None = ARM64,
+                    head: bytes | None = None, extra_top: str | None = None) -> Path:
+    """Writes a .app.tar.gz shaped like the cloud build's: one .app with Info.plist and a program."""
+    path = folder / name
+    plist = plistlib.dumps({"CFBundleShortVersionString": version, "CFBundleExecutable": "quiet-type"})
+    program = head if head is not None else struct.pack("<II", 0xFEEDFACF, cpu) + b"\0" * 24
+    with tarfile.open(path, "w:gz") as tar:
+        for inner, data in [("Quiet Type.app/Contents/Info.plist", plist),
+                            ("Quiet Type.app/Contents/MacOS/quiet-type", program)]:
+            info = tarfile.TarInfo(inner)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        if extra_top:
+            info = tarfile.TarInfo(extra_top)
+            info.size = 1
+            tar.addfile(info, io.BytesIO(b"x"))
+    return path
+
+
+class MacManifestTests(unittest.TestCase):
+    def test_mac_entries_point_at_their_update_files(self):
+        manifest = m.build_manifest("0.10.3", "", "WIN", "2026-12-04T10:00:00Z",
+                                    {"aarch64": "ARM", "x86_64": "INTEL"})
+        base = "https://github.com/musahyderr/quiet-type/releases/download/v0.10.3/"
+        p = manifest["platforms"]
+        self.assertEqual(set(p), {"windows-x86_64", "windows-x86_64-nsis", "darwin-aarch64", "darwin-x86_64"})
+        self.assertEqual(p["darwin-aarch64"],
+                         {"signature": "ARM", "url": base + "QuietType-0.10.3-mac-apple-silicon.app.tar.gz"})
+        self.assertEqual(p["darwin-x86_64"],
+                         {"signature": "INTEL", "url": base + "QuietType-0.10.3-mac-intel.app.tar.gz"})
+        self.assertEqual(p["windows-x86_64"]["signature"], "WIN")
+
+    def test_only_given_macs_are_listed(self):
+        manifest = m.build_manifest("0.10.3", "", "WIN", "t", {"x86_64": "INTEL"})
+        self.assertIn("darwin-x86_64", manifest["platforms"])
+        self.assertNotIn("darwin-aarch64", manifest["platforms"])
+
+    def test_download_names(self):
+        self.assertEqual(m.mac_dmg_name("0.10.3", "aarch64"), "QuietType-0.10.3-mac-apple-silicon.dmg")
+        self.assertEqual(m.mac_dmg_name("0.10.3", "x86_64"), "QuietType-0.10.3-mac-intel.dmg")
+
+
+class MacFileChecks(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_reads_kind_of_mac_from_the_program(self):
+        arm = make_mac_update(self.dir, "a.app.tar.gz", cpu=ARM64)
+        intel = make_mac_update(self.dir, "b.app.tar.gz", cpu=X86_64)
+        self.assertEqual(m.inspect_mac_update(arm, "0.10.3").arch, "aarch64")
+        self.assertEqual(m.inspect_mac_update(intel, "0.10.3").arch, "x86_64")
+
+    def test_refuses_update_of_another_version(self):
+        old = make_mac_update(self.dir, "a.app.tar.gz", version="0.10.2")
+        with self.assertRaisesRegex(m.ReleaseError, "0.10.2"):
+            m.inspect_mac_update(old, "0.10.3")
+
+    def test_refuses_universal_and_non_mac_programs(self):
+        fat = make_mac_update(self.dir, "a.app.tar.gz", head=b"\xca\xfe\xba\xbe" + b"\0" * 28)
+        exe = make_mac_update(self.dir, "b.app.tar.gz", head=b"MZ" + b"\0" * 30)
+        for f in (fat, exe):
+            with self.assertRaises(m.ReleaseError):
+                m.inspect_mac_update(f, "0.10.3")
+
+    def test_refuses_wrong_shapes(self):
+        two_tops = make_mac_update(self.dir, "a.app.tar.gz", extra_top="other.txt")
+        not_tar = self.dir / "c.app.tar.gz"
+        not_tar.write_bytes(b"not a tar")
+        dmg = self.dir / "Quiet Type_0.10.3_aarch64.dmg"
+        dmg.write_bytes(b"x")
+        for f in (two_tops, not_tar, dmg):
+            with self.assertRaises(m.ReleaseError):
+                m.inspect_mac_update(f, "0.10.3")
+
+    def test_dmg_kind_and_version_from_its_name(self):
+        self.assertEqual(m.inspect_dmg(Path("Quiet Type_0.10.3_aarch64.dmg"), "0.10.3").arch, "aarch64")
+        self.assertEqual(m.inspect_dmg(Path("Quiet Type_0.10.3_x64.dmg"), "0.10.3").arch, "x86_64")
+        with self.assertRaises(m.ReleaseError):
+            m.inspect_dmg(Path("Quiet Type_0.10.2_x64.dmg"), "0.10.3")
+        with self.assertRaises(m.ReleaseError):
+            m.inspect_dmg(Path("Quiet Type_0.10.3.dmg"), "0.10.3")
+
+    def test_refuses_two_files_for_the_same_mac(self):
+        a = m.MacFile(Path("a.app.tar.gz"), "aarch64")
+        b = m.MacFile(Path("b.app.tar.gz"), "aarch64")
+        with self.assertRaises(m.ReleaseError):
+            m.one_per_kind([a, b], "update files")
+        m.one_per_kind([a, m.MacFile(Path("c.app.tar.gz"), "x86_64")], "update files")
 
 
 if __name__ == "__main__":
