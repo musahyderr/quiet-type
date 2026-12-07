@@ -18,8 +18,12 @@ art = Path(sys.argv[2])
 
 
 def job(match: str) -> str:
-    found = [j for j in jobs if match in j["name"]]
-    return found[0]["conclusion"] or found[0]["status"] if found else "missing"
+    """The result of the jobs whose name contains `match`: success only if all of them succeeded."""
+    found = [j["conclusion"] or j["status"] for j in jobs if match in j["name"]]
+    if not found:
+        return "missing"
+    bad = [r for r in found if r != "success"]
+    return bad[0] if bad else "success"
 
 
 def read(path: Path) -> dict:

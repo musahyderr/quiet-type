@@ -3,10 +3,13 @@ name: "Main Branch Build"
 # Runs the full cross-platform build on every push to main so breakage is
 # caught before a manual release is triggered. Artifacts are kept for 30 days
 # so any commit on main has a downloadable, testable build.
+# It can also be started by hand on any branch (Actions > Main Branch Build >
+# Run workflow), to get Mac files without merging first.
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,6 +32,10 @@ jobs:
           - platform: "macos-latest" # Apple-silicon runner; macos-26 runners often have no capacity
             args: "--target aarch64-apple-darwin"
             target: "aarch64-apple-darwin"
+          # Intel Macs, built on the same Apple-silicon runner (CPU-only speech engine, see Cargo.toml).
+          - platform: "macos-latest"
+            args: "--target x86_64-apple-darwin"
+            target: "x86_64-apple-darwin"
 
     uses: ./.github/workflows/build.yml
     with:
@@ -36,7 +43,9 @@ jobs:
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}
       upload-artifacts: true
-      sign-binaries: false # Orbit: no signing certificates yet
+      # No paid Apple or Windows signing (everything stays free). Mac users open the app once
+      # with System Settings > Privacy & Security > Open Anyway (docs/RELEASING.md).
+      sign-binaries: false
     secrets: inherit
 
   # ---- Quiet Type proof checks (results go into trust.json) ----
