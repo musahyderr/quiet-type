@@ -890,7 +890,7 @@
       },
       "supportDevelopment": {
         "title": "Support Development",
-        "description": "Help us continue building Handy",
+        "description": "Help us continue building Quiet Type",
         "button": "Donate"
       },
       "acknowledgments": {
@@ -911,7 +911,7 @@
         "models": {
           "title": "Speech models",
           "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0). Whisper Small by OpenAI, Apache-2.0. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. GGUF conversions by the Handy project, downloaded from Quiet Type's own copies at huggingface.co/musahyderr. Only models whose licence allows free use are offered."
+          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0). Whisper Small by OpenAI, Apache-2.0. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. GGUF conversions by the Quiet Type project, downloaded from Quiet Type's own copies at huggingface.co/musahyderr. Only models whose licence allows free use are offered."
         },
         "fonts": {
           "title": "Fonts",

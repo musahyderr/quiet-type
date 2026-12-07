@@ -1043,7 +1043,7 @@ pub fn run(cli_args: CliArgs) {
             );
             #[cfg(target_os = "linux")]
             log::info!(
-                "Gamescope WSI layer policy: DISABLE_GAMESCOPE_WSI={:?} (set by Handy: {})",
+                "Gamescope WSI layer policy: DISABLE_GAMESCOPE_WSI={:?} (set by Quiet Type: {})",
                 std::env::var_os("DISABLE_GAMESCOPE_WSI"),
                 utils::gamescope_wsi_disabled_by_handy(),
             );
