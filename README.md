@@ -1,8 +1,8 @@
 # Quiet Type
 
-Speech to text for Windows, entirely on your own computer. Hold your shortcut
-(Right Ctrl by default), talk, and your words type themselves in where your
-cursor is. Nothing is uploaded.
+Speech to text for Windows and Mac, entirely on your own computer. Hold your
+shortcut (by default Right Ctrl on Windows, Option+Space on Mac), talk, and your
+words type themselves in where your cursor is. Nothing is uploaded.
 
 - **Live words** type in as you speak, guessed words grey, confirmed words white.
 - **Mercury pill**: a liquid mercury drop with a rainbow inside that grows into a
@@ -25,6 +25,11 @@ Windows installers are on the [Releases](https://github.com/musahyderr/quiet-typ
 page, built by this repo's public cloud build. Until the installer is signed, Windows may say
 "Windows protected your PC": choose **More info**, then **Run anyway**. To remove Quiet Type,
 use Windows' **Settings > Apps**.
+
+Releases that include Mac files have a `.dmg` for Apple-silicon Macs (M1 and newer) and one for
+Intel Macs. The Mac app isn't signed by Apple, so the first time macOS blocks it: open
+**System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to the
+message about Quiet Type. The full steps are in [docs/RELEASING.md](docs/RELEASING.md#what-mac-users-must-do-the-first-time).
 
 ## Privacy
 
