@@ -911,7 +911,7 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
 /// Hides the overlay after a dictation typed its text: the pill plays a short
 /// finishing flourish (`overlay-done`) before it goes.
 pub fn finish_recording_overlay(app_handle: &AppHandle) {
-    hide_overlay_with(app_handle, "overlay-done", 420);
+    hide_overlay_with(app_handle, "overlay-done", 680);
 }
 
 fn hide_overlay_with(app_handle: &AppHandle, event: &str, delay_ms: u64) {

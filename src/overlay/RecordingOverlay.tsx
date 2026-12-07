@@ -45,7 +45,7 @@ const SLOW_MODEL_LOAD_MS = 2000;
 // Matches the delay in `hide_recording_overlay`, so a notice can fade out.
 const OVERLAY_FADE_MS = 300;
 // Matches `finish_recording_overlay`: the finishing flourish's hide delay.
-const OVERLAY_DONE_MS = 420;
+const OVERLAY_DONE_MS = 680;
 
 // 13px padding on each side, the 16px badge and its 7px gap.
 const NOTICE_PILL_CHROME = 49;
@@ -59,6 +59,7 @@ const RecordingOverlay: React.FC = () => {
   }, [qtDesign]);
   const [isVisible, setIsVisible] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const doneTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const [state, setState] = useState<OverlayState>("recording");
   // `Stream::play()` returning does not mean hardware callbacks are flowing.
   // Stay visually in an arming state until the backend processes the first
@@ -171,6 +172,11 @@ const RecordingOverlay: React.FC = () => {
         setFinishing(true);
         // Keep the words up until the flourish (and the window) is gone.
         hide(OVERLAY_DONE_MS);
+        clearTimeout(doneTimerRef.current);
+        doneTimerRef.current = setTimeout(
+          () => setFinishing(false),
+          OVERLAY_DONE_MS,
+        );
       });
 
       const unlistenReady = await listen("recording-ready", () => {
@@ -288,7 +294,8 @@ const RecordingOverlay: React.FC = () => {
     );
   }, [noticeTitle, isVisible]);
 
-  if (!isVisible && !shownNotice) return null;
+  // While the finishing flourish plays, the pill stays mounted until it ends.
+  if (!isVisible && !shownNotice && !finishing) return null;
 
   // Re-pin when the user is within ~a line of the bottom; unpin otherwise.
   const handleStreamScroll = () => {
@@ -410,7 +417,7 @@ const RecordingOverlay: React.FC = () => {
         <div
           key={session}
           className={`scard ${open ? "open" : ""} ${collapsed ? "working" : ""} ${
-            isVisible ? "" : "leaving"
+            isVisible || finishing ? "" : "leaving"
           } ${noticeClass}`}
           style={liveNotice && !open ? { width: noticeWidth } : undefined}
           onClick={dismissNotice}

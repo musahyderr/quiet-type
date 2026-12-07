@@ -98,6 +98,7 @@
       <button onclick="demo.live()">Live words</button>
       <button onclick="demo.loud()">Louder</button>
       <button onclick="demo.minimal()">Minimal pill</button>
+      <button onclick="demo.done()">Typed</button>
       <button onclick="demo.hide()">Hide</button>
     </div>
     <script type="module" src="/src/overlay/main.tsx"></script>
@@ -164,6 +165,11 @@
         hide() {
           clear();
           fakeEmit("hide-overlay");
+        },
+        // The text was typed: the finishing flourish.
+        done() {
+          clear();
+          fakeEmit("overlay-done");
         },
       };
     </script>
