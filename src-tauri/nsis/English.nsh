@@ -24,5 +24,6 @@ LangString webview2DownloadError ${LANG_ENGLISH} "Error: Downloading WebView2 Fa
 LangString webview2DownloadSuccess ${LANG_ENGLISH} "WebView2 bootstrapper downloaded successfully"
 LangString webview2Downloading ${LANG_ENGLISH} "Downloading WebView2 bootstrapper..."
 LangString webview2InstallError ${LANG_ENGLISH} "Error: Installing WebView2 failed with exit code $1"
+LangString webview2FailedHelp ${LANG_ENGLISH} "Quiet Type needs Microsoft WebView2, and setting it up failed ($7).$\r$\n$\r$\nWithout it Quiet Type opens with no window. Install the Evergreen Standalone Installer from Microsoft, then run this setup again.$\r$\n$\r$\nOpen Microsoft's download page now?"
 LangString webview2InstallSuccess ${LANG_ENGLISH} "WebView2 installed successfully"
 LangString deleteAppData ${LANG_ENGLISH} "Delete the application data"

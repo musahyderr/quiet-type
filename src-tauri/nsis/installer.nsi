@@ -658,7 +658,9 @@ Section WebView2
           DetailPrint "$(webview2DownloadSuccess)"
         ${Else}
           DetailPrint "$(webview2DownloadError)"
-          Abort "$(webview2AbortError)"
+          ; Quiet Type: say why and where to get it, before the user opens an app with no window.
+          StrCpy $7 "$0"
+          Goto webview2_failed
         ${EndIf}
         StrCpy $6 "$TEMP\MicrosoftEdgeWebview2Setup.exe"
         Goto install_webview2
@@ -690,8 +692,16 @@ Section WebView2
           DetailPrint "$(webview2InstallSuccess)"
         ${Else}
           DetailPrint "$(webview2InstallError)"
-          Abort "$(webview2AbortError)"
+          StrCpy $7 "exit code $1"
+          Goto webview2_failed
         ${EndIf}
+        Goto webview2_done
+
+      webview2_failed:
+        MessageBox MB_YESNO|MB_ICONSTOP "$(webview2FailedHelp)" /SD IDNO IDNO webview2_abort
+          ExecShell "open" "https://developer.microsoft.com/microsoft-edge/webview2/#download"
+        webview2_abort:
+        Abort "$(webview2AbortError)"
       webview2_done:
     ${EndIf}
   ${Else}
