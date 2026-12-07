@@ -559,6 +559,14 @@ async triggerUpdateCheck() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Notes an update check in the privacy receipt. The frontend calls this just
+ * before it asks GitHub whether a newer version exists; only the running
+ * version is part of that request.
+ */
+async recordUpdateCheck() : Promise<void> {
+    await TAURI_INVOKE("record_update_check");
+},
 async showMainWindowCommand() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("show_main_window_command") };

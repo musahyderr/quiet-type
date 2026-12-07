@@ -936,6 +936,8 @@
     "installing": "Installerar...",
     "preparing": "Förbereder...",
     "checkForUpdates": "Sök efter uppdateringar",
+    "updateCheckFailed": "Det gick inte att söka efter uppdateringar. Kontrollera internetanslutningen.",
+    "updateInstallFailed": "Det gick inte att installera uppdateringen. Försök igen senare.",
     "portableUpdateTitle": "Manuell uppdatering krävs",
     "portableUpdateMessage": "Portabla installationer kan inte uppdateras automatiskt. Ladda ner installeraren för ditt system nedan, kör den och installera i samma mapp — din Data/-mapp (inställningar, modeller, inspelningar) behålls.",
     "portableUpdateButton": "Ladda ner installeraren",

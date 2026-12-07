@@ -936,6 +936,8 @@
     "installing": "Telepítés...",
     "preparing": "Előkészítés...",
     "checkForUpdates": "Frissítések keresése",
+    "updateCheckFailed": "Nem sikerült frissítéseket keresni. Ellenőrizd az internetkapcsolatot.",
+    "updateInstallFailed": "Nem sikerült telepíteni a frissítést. Próbáld újra később.",
     "portableUpdateTitle": "Kézi frissítés szükséges",
     "portableUpdateMessage": "A hordozható telepítések nem frissíthetők automatikusan. Töltsd le lent a rendszeredhez való telepítőt, futtasd, és telepítsd ugyanabba a mappába: a Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
     "portableUpdateButton": "Telepítő letöltése",

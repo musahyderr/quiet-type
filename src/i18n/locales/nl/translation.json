@@ -936,6 +936,8 @@
     "installing": "Installeren...",
     "preparing": "Voorbereiden...",
     "checkForUpdates": "Controleren op updates",
+    "updateCheckFailed": "Kan niet op updates controleren. Controleer je internetverbinding.",
+    "updateInstallFailed": "Kan de update niet installeren. Probeer het later opnieuw.",
     "portableUpdateTitle": "Handmatige update vereist",
     "portableUpdateMessage": "Draagbare (portable) installaties kunnen niet automatisch worden bijgewerkt. Download hieronder het installatiebestand voor je systeem, voer het uit en installeer in dezelfde map — je Data/-map (instellingen, modellen, opnames) blijft behouden.",
     "portableUpdateButton": "Installatiebestand downloaden",

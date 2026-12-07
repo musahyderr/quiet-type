@@ -29,9 +29,11 @@ use Windows' **Settings > Apps**.
 ## Privacy
 
 This program will not transfer any information to other networked systems unless specifically
-requested by the user or the person installing or operating it. The only internet use is the
-one-time download of a speech model you choose, from Hugging Face. Your recordings and
-transcripts stay on your computer and are encrypted there.
+requested by the user or the person installing or operating it. The app uses the internet for
+two things only: the one-time download of a speech model you choose, from Hugging Face, and a
+check on GitHub for a new version when the app starts. The update check sends only the app's
+version, and you can turn it off in Settings. Your recordings and transcripts stay on your
+computer and are encrypted there.
 
 ## Code signing policy
 

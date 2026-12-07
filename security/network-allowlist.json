@@ -46,8 +46,8 @@
       "why": "Upstream AI post-processing provider list (blocked)."
     },
     "github.com": {
-      "contacts": "never",
-      "why": "Text of a request header in the blocked AI code."
+      "contacts": "yes, once when the app starts to check for a new version (turn off in Settings), and when you install an update",
+      "why": "New versions are published as GitHub Releases. The check sends only the app's version; each check is written to the privacy log. GitHub serves the files from its own download servers (githubusercontent.com). Also appears as text of a request header in the blocked AI code."
     },
     "www.w3.org": {
       "contacts": "never",
