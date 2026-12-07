@@ -1,10 +1,10 @@
-// Orbit: live words that type themselves in instead of popping in whole.
+// Quiet Type: live words that type themselves in instead of popping in whole.
 //
 // Each new word is revealed left to right with a soft edge at a natural pace
 // (longer words take a little longer). Words that arrive together queue up and
 // type one after another, so a burst from the speech model still reads like
 // writing. Each span carries data-start / data-dur (performance.now() clock) so
-// the mercury bead in OrbitOrb can ride along the letters being revealed.
+// the mercury bead in QtOrb can ride along the letters being revealed.
 import React, { useRef } from "react";
 
 const CHAR_MS = 34;
@@ -16,7 +16,7 @@ type Timing = { start: number; dur: number; mounted: number };
 
 const split = (s: string) => s.split(/\s+/).filter(Boolean);
 
-const OrbitLiveWords: React.FC<{ committed: string; tentative: string }> = ({
+const QtLiveWords: React.FC<{ committed: string; tentative: string }> = ({
   committed,
   tentative,
 }) => {
@@ -67,4 +67,4 @@ const OrbitLiveWords: React.FC<{ committed: string; tentative: string }> = ({
   );
 };
 
-export default OrbitLiveWords;
+export default QtLiveWords;

@@ -33,7 +33,7 @@ const SCHEMA: u32 = 2;
 /// file URL is `{mirror}/{repo_id}/{revision}/{filename}` — the same three
 /// values that form the HF resolve URL, so a mirror is a plain static host.
 /// `scripts/mirror_models.py` populates it from this catalog.
-// Orbit: no fallback mirror. The upstream mirror is the Handy author's own server,
+// Quiet Type: no fallback mirror. The upstream mirror is the Handy author's own server,
 // which this fork has no agreement to use.
 const MIRRORS: &[&str] = &[];
 
@@ -138,7 +138,7 @@ struct CatalogModel {
     license: Option<String>,
 }
 
-/// Orbit: only models whose licence allows free and commercial redistribution
+/// Quiet Type: only models whose licence allows free and commercial redistribution
 /// are offered. Non-commercial (`-nc`), share-alike (`-sa`) and unreviewed
 /// (`other`) licences are left out until each one is read and cleared.
 const ALLOWED_LICENSES: &[&str] = &["cc-by-4.0", "apache-2.0", "mit"];
@@ -643,7 +643,7 @@ mod tests {
 
     #[test]
     fn no_model_downloads_from_the_upstream_authors_server() {
-        // Orbit: downloads come from Hugging Face only, never blob.handy.computer.
+        // Quiet Type: downloads come from Hugging Face only, never blob.handy.computer.
         for d in CATALOG.iter() {
             for m in mirror_fallbacks(&d.id) {
                 assert!(!m.url.contains("handy.computer"), "{}: {}", d.id, m.url);

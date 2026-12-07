@@ -27,7 +27,7 @@ const Footer: React.FC<FooterProps> = ({ onShowHistory }) => {
   }, []);
 
   return (
-    <div className="orbit-statusbar w-full pt-1">
+    <div className="qt-statusbar w-full pt-1">
       <div className="flex justify-between items-center text-xs px-4 pb-3 text-ink-2">
         <div className="flex items-center gap-4">
           <ModelSelector />

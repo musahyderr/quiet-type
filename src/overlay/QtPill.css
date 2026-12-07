@@ -1,5 +1,5 @@
-/* Orbit: soft grey glass with a living rainbow glow (drawn by OrbitOrb.tsx).
-   Two designs, chosen in Settings > Advanced > Orbit pill design:
+/* Quiet Type: soft grey glass with a living rainbow glow (drawn by QtOrb.tsx).
+   Two designs, chosen in Settings > Advanced > Quiet Type pill design:
      caret - a silver bead at the end of the words
      bloom - a halftone dot sphere beside the words
    Words sit top-left in a clean sans and brighten from grey to white once
@@ -7,37 +7,37 @@
    stays Handy's. */
 
 :root {
-  --orbit-word-dim: #a7aab2; /* guessed words */
-  --orbit-word: #ececee; /* confirmed words */
-  --orbit-ui:
+  --qt-word-dim: #a7aab2; /* guessed words */
+  --qt-word: #ececee; /* confirmed words */
+  --qt-ui:
     "Segoe UI Variable Text", "Segoe UI", "Nirmala UI", system-ui, sans-serif;
-  --s-font: var(--orbit-ui);
+  --s-font: var(--qt-ui);
 
   /* Transparent margin around the card (room for its shadow and for the
-     mercury drop, which may swell past the card). Must match ORBIT_GLOW_PAD in
-     src-tauri/src/overlay.rs and stay larger than --orbit-bleed. */
-  --orbit-glow-pad: 34px;
+     mercury drop, which may swell past the card). Must match QT_GLOW_PAD in
+     src-tauri/src/overlay.rs and stay larger than --qt-bleed. */
+  --qt-glow-pad: 34px;
   /* How far the drawing canvas reaches past the card on every side, so the
-     drop is never cut off. Must match BLEED in OrbitOrb.tsx. */
-  --orbit-bleed: 30px;
+     drop is never cut off. Must match BLEED in QtOrb.tsx. */
+  --qt-bleed: 30px;
 
   /* It starts as a round orb (40 x 40) and morphs into the card as words come. */
   --ov-rest-w: 40px;
   --ov-pill-w: 40px;
   --ov-work-w: 180px;
   --ov-open-w: 300px;
-  --ov-base-h: 40px; /* ROW_H in OrbitOrb.tsx */
+  --ov-base-h: 40px; /* ROW_H in QtOrb.tsx */
   --ov-cap-max-h: 60px;
 }
 
 .ov-stage {
-  padding: var(--orbit-glow-pad);
+  padding: var(--qt-glow-pad);
   box-sizing: border-box;
 }
 
 /* Soft grey glass, like the reference: not a heavy black box. */
 .scard {
-  --color-text: var(--orbit-word);
+  --color-text: var(--qt-word);
   --s-muted: rgba(236, 236, 238, 0.6);
   --s-faint: rgba(236, 236, 238, 0.45);
   --s-hair: rgba(255, 255, 255, 0.1);
@@ -46,7 +46,7 @@
 
   position: relative;
   isolation: isolate;
-  max-width: calc(100vw - 2 * var(--orbit-glow-pad));
+  max-width: calc(100vw - 2 * var(--qt-glow-pad));
   /* Don't cut off the mercury drop at the card's edge (Handy's card clips).
      Words and controls keep their own clipping below and in .stext-clip. */
   overflow: visible;
@@ -91,14 +91,14 @@
   box-shadow: none;
 }
 .scard:not(.open):not(.working):not(.cworking):not(.cnotice)::before,
-.scard:not(.open):not(.working):not(.cworking):not(.cnotice) > .orbit-gloss {
+.scard:not(.open):not(.working):not(.cworking):not(.cnotice) > .qt-gloss {
   opacity: 0;
 }
 .scard:not(.open):not(.working):not(.cworking):not(.cnotice) .sbase > * {
   opacity: 0;
   pointer-events: none;
 }
-.scard > .orbit-gloss {
+.scard > .qt-gloss {
   transition: opacity 320ms ease 120ms;
 }
 .sbase > * {
@@ -128,17 +128,17 @@
 .scard .sbase {
   overflow: hidden;
 }
-.scard > .orbit-waves {
+.scard > .qt-waves {
   position: absolute;
-  inset: calc(-1 * var(--orbit-bleed));
-  width: calc(100% + 2 * var(--orbit-bleed));
-  height: calc(100% + 2 * var(--orbit-bleed));
+  inset: calc(-1 * var(--qt-bleed));
+  width: calc(100% + 2 * var(--qt-bleed));
+  height: calc(100% + 2 * var(--qt-bleed));
   z-index: 0;
   pointer-events: none;
-  /* Square: OrbitOrb.tsx clips the glow to the card itself; the drop is free. */
+  /* Square: QtOrb.tsx clips the glow to the card itself; the drop is free. */
   border-radius: 0;
 }
-.scard > .orbit-gloss {
+.scard > .qt-gloss {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -178,20 +178,20 @@
 
 /* Words: clean sans, top-left, like the reference. */
 .stext-cap {
-  font-family: var(--orbit-ui);
+  font-family: var(--qt-ui);
   font-style: normal;
   font-weight: 400;
   font-size: 14px;
   line-height: 1.42;
   letter-spacing: -0.005em;
   text-align: left;
-  color: var(--orbit-word);
+  color: var(--qt-word);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
   padding: 12px 18px 4px;
 }
 /* Bloom keeps the left side for the dot sphere. */
-:root[data-orbit-design="bloom"] .scard.open .stext-cap {
-  padding-left: 60px; /* BLOOM_GUTTER in OrbitOrb.tsx, plus a little air */
+:root[data-qt-design="bloom"] .scard.open .stext-cap {
+  padding-left: 60px; /* BLOOM_GUTTER in QtOrb.tsx, plus a little air */
 }
 .stext-cap .ndetail,
 .stext-cap .sloading {
@@ -199,7 +199,7 @@
   color: var(--s-muted);
 }
 /* Each word types itself in: a soft-edged reveal sweeping left to right, timed
-   per word by OrbitLiveWords (--type-delay, --type-dur). Guessed words are grey
+   per word by QtLiveWords (--type-delay, --type-dur). Guessed words are grey
    and turn white once confirmed. */
 .stext-cap .ow {
   display: inline-block;
@@ -213,16 +213,16 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
-  animation: orbit-type var(--type-dur, 200ms) linear var(--type-delay, 0ms)
+  animation: qt-type var(--type-dur, 200ms) linear var(--type-delay, 0ms)
     both;
 }
 .stext-cap .ow.tentative {
-  color: var(--orbit-word-dim);
+  color: var(--qt-word-dim);
 }
 .stext-cap .ow.committed {
-  color: var(--orbit-word);
+  color: var(--qt-word);
 }
-@keyframes orbit-type {
+@keyframes qt-type {
   from {
     -webkit-mask-position: 100% 0;
     mask-position: 100% 0;
@@ -233,7 +233,7 @@
   }
 }
 /* The caret design's bead is the cursor, so Handy's blinking caret steps aside. */
-:root[data-orbit-design="caret"] .scaret {
+:root[data-qt-design="caret"] .scaret {
   display: none;
 }
 .scaret {
@@ -253,7 +253,7 @@
 }
 .swork-label,
 .nlabel {
-  font-family: var(--orbit-ui);
+  font-family: var(--qt-ui);
   font-size: 12px;
   color: var(--s-muted);
 }

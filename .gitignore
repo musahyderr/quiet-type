@@ -48,7 +48,7 @@ __pycache__/
 
 /.claude/
 
-# Orbit: local preview data (your settings)
+# Quiet Type: local preview data (your settings)
 src/orbit-preview-settings.json
 
 

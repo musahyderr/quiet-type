@@ -48,21 +48,21 @@ tauri_panel! {
 // width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
 // the window must fit the widest state plus a little slack. The longest notice
 // titles need nearly all of it.
-// Orbit: transparent margin on every side so the pill's glow is not clipped
-// (matches --orbit-glow-pad in OrbitPill.css). Also room for the mercury drop,
-// which is drawn up to 30 px past the card (--orbit-bleed).
-const ORBIT_GLOW_PAD: f64 = 34.0;
+// Quiet Type: transparent margin on every side so the pill's glow is not clipped
+// (matches --qt-glow-pad in QtPill.css). Also room for the mercury drop,
+// which is drawn up to 30 px past the card (--qt-bleed).
+const QT_GLOW_PAD: f64 = 34.0;
 
-/// Orbit: place the pill above the text caret instead of bottom-center.
-const ORBIT_FOLLOW_CARET: bool = false;
+/// Quiet Type: place the pill above the text caret instead of bottom-center.
+const QT_FOLLOW_CARET: bool = false;
 
-const OVERLAY_WIDTH: f64 = 266.0 + 2.0 * ORBIT_GLOW_PAD;
-const OVERLAY_HEIGHT: f64 = 50.0 + 2.0 * ORBIT_GLOW_PAD;
+const OVERLAY_WIDTH: f64 = 266.0 + 2.0 * QT_GLOW_PAD;
+const OVERLAY_HEIGHT: f64 = 50.0 + 2.0 * QT_GLOW_PAD;
 
 // Actual is 394x118, just a little extra
-// Orbit: + glow margin, + 16 for the light text panel's inset.
-const OVERLAY_STREAM_WIDTH: f64 = 400.0 + 2.0 * ORBIT_GLOW_PAD;
-const OVERLAY_STREAM_HEIGHT: f64 = 120.0 + 16.0 + 2.0 * ORBIT_GLOW_PAD;
+// Quiet Type: + glow margin, + 16 for the light text panel's inset.
+const OVERLAY_STREAM_WIDTH: f64 = 400.0 + 2.0 * QT_GLOW_PAD;
+const OVERLAY_STREAM_HEIGHT: f64 = 120.0 + 16.0 + 2.0 * QT_GLOW_PAD;
 
 const NOTICE_STATE: &str = "notice";
 const LIVE_NOTICE_STATE: &str = "live_notice";
@@ -104,9 +104,9 @@ const OVERLAY_TOP_OFFSET: f64 = 4.0;
 #[cfg(target_os = "macos")]
 const OVERLAY_BOTTOM_OFFSET: f64 = 15.0;
 
-// Orbit: minus the glow margin so the pill itself stays where Handy put it.
+// Quiet Type: minus the glow margin so the pill itself stays where Handy put it.
 #[cfg(any(target_os = "windows", target_os = "linux"))]
-const OVERLAY_BOTTOM_OFFSET: f64 = 40.0 - ORBIT_GLOW_PAD;
+const OVERLAY_BOTTOM_OFFSET: f64 = 40.0 - QT_GLOW_PAD;
 
 /// Configures the edge and offset of a GTK layer surface. gtk-layer-shell
 /// commits anchor and margin changes itself, including while the surface is
@@ -365,11 +365,11 @@ fn windows_overlay_bounds(
     (x, y, width, height)
 }
 
-/// Orbit: top-left for the overlay window so the pill sits just above the text
+/// Quiet Type: top-left for the overlay window so the pill sits just above the text
 /// caret of the focused app. None (keep Handy's placement) when the app does not
 /// report a caret or there is no room above it.
 #[cfg(target_os = "windows")]
-fn orbit_caret_anchor(app_handle: &AppHandle, width: i32, height: i32) -> Option<(i32, i32)> {
+fn qt_caret_anchor(app_handle: &AppHandle, width: i32, height: i32) -> Option<(i32, i32)> {
     let caret = windows_caret_rect()?;
     let monitors = app_handle.available_monitors().ok()?;
     let monitor = monitors.iter().find(|m| {
@@ -390,11 +390,11 @@ fn orbit_caret_anchor(app_handle: &AppHandle, width: i32, height: i32) -> Option
         return None;
     }
     let x = (caret.left - width / 2).clamp(p.x, p.x + s.width as i32 - width);
-    log::debug!("orbit: overlay at caret ({}, {})", caret.left, caret.top);
+    log::debug!("quiet type: overlay at caret ({}, {})", caret.left, caret.top);
     Some((x, y))
 }
 
-/// Orbit: the focused app's text caret in screen pixels. Classic Win32 apps report
+/// Quiet Type: the focused app's text caret in screen pixels. Classic Win32 apps report
 /// it through GetGUIThreadInfo; Chromium/Electron apps through the MSAA caret object.
 #[cfg(target_os = "windows")]
 fn windows_caret_rect() -> Option<windows::Win32::Foundation::RECT> {
@@ -496,9 +496,9 @@ fn place_windows_overlay(
         logical_height,
         settings::get_settings(app_handle).overlay_position,
     );
-    // Orbit: fixed bottom-center by default; set ORBIT_FOLLOW_CARET to sit above the text cursor.
-    if let Some((cx, cy)) = ORBIT_FOLLOW_CARET
-        .then(|| orbit_caret_anchor(app_handle, width, height))
+    // Quiet Type: fixed bottom-center by default; set QT_FOLLOW_CARET to sit above the text cursor.
+    if let Some((cx, cy)) = QT_FOLLOW_CARET
+        .then(|| qt_caret_anchor(app_handle, width, height))
         .flatten()
     {
         x = cx;
@@ -1040,7 +1040,7 @@ mod tests {
     }
 
     /// Checks the geometry rules rather than fixed pixels, so the tests survive
-    /// changes to the pill size (Orbit's glow margin broke the old literals).
+    /// changes to the pill size (Quiet Type's glow margin broke the old literals).
     #[cfg(target_os = "windows")]
     fn assert_overlay_geometry(
         (x, y, width, height): (i32, i32, i32, i32),

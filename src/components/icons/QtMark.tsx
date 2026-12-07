@@ -4,7 +4,7 @@
 import React from "react";
 import mark from "../../assets/quiet-type-q.png";
 
-const OrbitMark: React.FC<{ size?: number | string }> = ({ size = 24 }) => (
+const QtMark: React.FC<{ size?: number | string }> = ({ size = 24 }) => (
   <img
     src={mark}
     width={size}
@@ -16,4 +16,4 @@ const OrbitMark: React.FC<{ size?: number | string }> = ({ size = 24 }) => (
   />
 );
 
-export default OrbitMark;
+export default QtMark;

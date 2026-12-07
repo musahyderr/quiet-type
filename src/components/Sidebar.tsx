@@ -7,7 +7,7 @@ import {
   VoicesIcon,
   SettingsIcon,
   AboutIcon,
-} from "./icons/OrbitIcons";
+} from "./icons/QtIcons";
 import HandyTextLogo from "./icons/HandyTextLogo";
 import { useSettings } from "../hooks/useSettings";
 import {
@@ -98,11 +98,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     .filter(([_, config]) => config.enabled(settings))
     .map(([id, config]) => ({ id: id as SidebarSection, ...config }));
 
-  // Orbit: a floating glass tab bar across the top instead of a side list.
+  // Quiet Type: a floating glass tab bar across the top instead of a side list.
   return (
-    <nav className="orbit-topbar" aria-label="Sections">
-      <HandyTextLogo width={118} className="orbit-topbar-logo" />
-      <div className="orbit-tabs" role="tablist">
+    <nav className="qt-topbar" aria-label="Sections">
+      <HandyTextLogo width={118} className="qt-topbar-logo" />
+      <div className="qt-tabs" role="tablist">
         {availableSections.map((section) => {
           const Icon = section.icon;
           const isActive = activeSection === section.id;
@@ -112,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               role="tab"
               aria-selected={isActive}
-              className={`orbit-tab ${isActive ? "orbit-tab-active" : ""}`}
+              className={`qt-tab ${isActive ? "qt-tab-active" : ""}`}
               onClick={() => onSectionChange(section.id)}
               title={t(section.labelKey)}
             >

@@ -43,7 +43,7 @@ fn downloaded_model_for(app: &AppHandle, language: &str) -> Option<String> {
 pub fn switch_for_language(app: &AppHandle, language: &str) {
     let Some(model_id) = downloaded_model_for(app, language) else {
         if !preferred_models(language).is_empty() {
-            info!("orbit: no downloaded model suited to '{language}'; keeping the current one");
+            info!("quiet type: no downloaded model suited to '{language}'; keeping the current one");
         }
         return;
     };
@@ -54,8 +54,8 @@ pub fn switch_for_language(app: &AppHandle, language: &str) {
     let language = language.to_string();
     std::thread::spawn(move || {
         match crate::commands::models::switch_active_model(&app, &model_id) {
-            Ok(()) => info!("orbit: switched to {model_id} for '{language}'"),
-            Err(e) => warn!("orbit: could not switch to {model_id} for '{language}': {e}"),
+            Ok(()) => info!("quiet type: switched to {model_id} for '{language}'"),
+            Err(e) => warn!("quiet type: could not switch to {model_id} for '{language}': {e}"),
         }
     });
 }

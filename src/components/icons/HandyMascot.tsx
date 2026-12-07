@@ -1,4 +1,4 @@
-// Orbit: the onboarding companion is the mercury orb (file name kept so the
+// Quiet Type: the onboarding companion is the mercury orb (file name kept so the
 // components that import it stay unchanged).
 import React, { useId } from "react";
 

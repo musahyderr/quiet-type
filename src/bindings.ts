@@ -1309,7 +1309,7 @@ export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null
  */
 export type ModelSource = 
 /**
- * Direct HTTP download from a URL (Orbit: the official whisper.cpp files on Hugging Face).
+ * Direct HTTP download from a URL (Quiet Type: the official whisper.cpp files on Hugging Face).
  */
 { Url: { url: string; 
 /**

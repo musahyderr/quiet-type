@@ -605,7 +605,7 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    false // Orbit: no updates from upstream Handy
+    false // Quiet Type: no updates from upstream Handy
 }
 
 fn default_show_whats_new_on_update() -> bool {
@@ -957,7 +957,7 @@ fn ensure_post_process_defaults(settings: &mut AppSettings) -> bool {
 pub const SETTINGS_STORE_PATH: &str = "settings_store.json";
 
 pub fn get_default_settings() -> AppSettings {
-    // Orbit: hold Right Ctrl to talk.
+    // Quiet Type: hold Right Ctrl to talk.
     #[cfg(target_os = "windows")]
     let default_shortcut = "ctrl_right";
     #[cfg(target_os = "macos")]
@@ -1173,7 +1173,7 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         store.set("settings", serde_json::to_value(&settings).unwrap());
     }
 
-    // Orbit: speech to text only. AI post-processing (which would send the
+    // Quiet Type: speech to text only. AI post-processing (which would send the
     // transcript to an outside service) can never be on, whatever the stored
     // settings say, so its shortcut stays inert too.
     settings.post_process_enabled = false;
@@ -1479,7 +1479,7 @@ pub fn update_checks_forced_disabled() -> bool {
     use std::sync::OnceLock;
     static IS_UPDATER_DISABLED: OnceLock<bool> = OnceLock::new();
     *IS_UPDATER_DISABLED
-        // Orbit: always off. Handy's updater would replace this fork with official Handy.
+        // Quiet Type: always off. Handy's updater would replace this fork with official Handy.
         .get_or_init(|| {
             let _ = (
                 utils::env_flag_enabled("HANDY_DISABLE_UPDATER"),

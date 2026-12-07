@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Orbit dev-only: preview the settings look (hero drop, cards, sidebar) in a browser. -->
+<!-- Quiet Type dev-only: preview the settings look (hero drop, cards, sidebar) in a browser. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Orbit Settings Preview</title>
+    <title>Quiet Type Settings Preview</title>
   </head>
   <body>
     <div id="root"></div>
@@ -11,8 +11,8 @@
       import React from "react";
       import ReactDOM from "react-dom/client";
       import "/src/App.css";
-      import "/src/styles/orbit.css";
-      import OrbitHero from "/src/components/orbit/OrbitHero.tsx";
+      import "/src/styles/qt.css";
+      import QtHero from "/src/components/qt/QtHero.tsx";
       import HandyTextLogo from "/src/components/icons/HandyTextLogo.tsx";
       import HandyMascot from "/src/components/icons/HandyMascot.tsx";
       const h = React.createElement;
@@ -48,7 +48,7 @@
             "div",
             {
               className:
-                "orbit-card bg-background border border-line rounded-xl",
+                "qt-card bg-background border border-line rounded-xl",
             },
             h("div", { className: "divide-y divide-line" }, ...rows),
           ),
@@ -59,7 +59,7 @@
           {
             className:
               "flex gap-2 items-center p-2 w-full rounded-lg " +
-              (active ? "orbit-nav-active" : "opacity-85"),
+              (active ? "qt-nav-active" : "opacity-85"),
           },
           h("p", { className: "text-sm font-medium" }, label),
         );
@@ -71,7 +71,7 @@
             "div",
             {
               className:
-                "orbit-sidebar flex flex-col w-40 h-full border-e border-line items-center px-2",
+                "qt-sidebar flex flex-col w-40 h-full border-e border-line items-center px-2",
             },
             h(HandyTextLogo, { width: 120, className: "m-4" }),
             h(
@@ -93,7 +93,7 @@
             h(
               "div",
               { className: "max-w-3xl w-full mx-auto space-y-6" },
-              h(OrbitHero),
+              h(QtHero),
               card("General", [
                 row(
                   "Transcribe shortcut",

@@ -704,7 +704,7 @@ pub fn change_selected_language_setting(app: AppHandle, language: String) -> Res
     settings.selected_language = language.clone();
     settings::write_settings(&app, settings);
     tray::update_tray_menu(&app);
-    // Orbit: Hindi/Urdu -> Whisper, English -> Parakeet (downloaded models only).
+    // Quiet Type: Hindi/Urdu -> Whisper, English -> Parakeet (downloaded models only).
     crate::qt::models::switch_for_language(&app, &language);
 
     // The tray can change it too; keep the settings window in sync.

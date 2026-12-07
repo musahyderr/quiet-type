@@ -16,8 +16,8 @@ import { ModelSettingsCard } from "./ModelSettingsCard";
 import { PreferredLanguages } from "../PreferredLanguages";
 import { ChineseScriptSetting } from "../ChineseScript";
 import { isChinese } from "@/lib/utils/languageSuggestions";
-import OrbitHero from "@/components/orbit/OrbitHero";
-import OrbitGlance from "@/components/orbit/OrbitGlance";
+import QtHero from "@/components/qt/QtHero";
+import QtGlance from "@/components/qt/QtGlance";
 
 export const GeneralSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -29,8 +29,8 @@ export const GeneralSettings: React.FC = () => {
     (getSetting("chinese_script") ?? "as_transcribed") !== "as_transcribed";
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
-      <OrbitHero />
-      <OrbitGlance />
+      <QtHero />
+      <QtGlance />
       <SettingsGroup title={t("settings.general.title")}>
         <ShortcutInput shortcutId="transcribe" grouped={true} />
         <ShortcutActivationSetting descriptionMode="tooltip" grouped={true} />
@@ -46,7 +46,7 @@ export const GeneralSettings: React.FC = () => {
       <ModelSettingsCard />
       <SettingsGroup title={t("settings.sound.title")}>
         <MicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        {/* Orbit: an opt-in choice, off by default, explained in plain words. */}
+        {/* Quiet Type: an opt-in choice, off by default, explained in plain words. */}
         <AlwaysOnMicrophone descriptionMode="inline" grouped={true} />
         <ChannelSelector descriptionMode="tooltip" grouped={true} />
         <MuteWhileRecording descriptionMode="tooltip" grouped={true} />

@@ -1,7 +1,7 @@
 """Quiet Type: render the logo, the app icon and the tray icons.
 
 The mark is the recording pill's mercury drop (``drawBead`` in
-``src/overlay/OrbitOrb.tsx``) melted into a filled "Q": a soft, slightly sagging
+``src/overlay/QtOrb.tsx``) melted into a filled "Q": a soft, slightly sagging
 drop with a rainbow trapped in the metal, and a drip that runs along the
 baseline into the "u" of the wordmark. The word takes the rainbow from the drip
 and settles into ink at the "p".

@@ -1,4 +1,4 @@
-/* Orbit Voice: mercury styling for the settings window. Colors come from
+/* Quiet Type: mercury styling for the settings window. Colors come from
    theme.css; this adds the hero drop, a soft silver backdrop, a glass sidebar
    and quieter cards. */
 
@@ -10,9 +10,9 @@ select,
 textarea {
   font-family: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
 }
-.orbit-serif,
-.orbit-hero-text h1,
-.orbit-group-title {
+.qt-serif,
+.qt-hero-text h1,
+.qt-group-title {
   font-family: "Instrument Serif", Georgia, serif;
 }
 
@@ -32,7 +32,7 @@ body {
 }
 
 /* Top tab bar: the logo and a floating glass row of pill tabs. */
-.orbit-topbar {
+.qt-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -40,10 +40,10 @@ body {
   padding: 12px 18px 6px;
   flex: none;
 }
-.orbit-topbar-logo {
+.qt-topbar-logo {
   flex: none;
 }
-.orbit-tabs {
+.qt-tabs {
   display: flex;
   gap: 2px;
   padding: 4px;
@@ -55,7 +55,7 @@ body {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.orbit-tab {
+.qt-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -73,16 +73,16 @@ body {
     background-color 200ms ease,
     color 200ms ease;
 }
-.orbit-tab:hover {
+.qt-tab:hover {
   color: var(--color-text);
   background: color-mix(in srgb, var(--color-mid-gray) 12%, transparent);
 }
-.orbit-tab:focus-visible {
+.qt-tab:focus-visible {
   outline: 2px solid var(--color-logo-primary);
   outline-offset: 1px;
 }
-.orbit-tab-active,
-.orbit-tab-active:hover {
+.qt-tab-active,
+.qt-tab-active:hover {
   color: var(--color-text);
   background: linear-gradient(
     135deg,
@@ -94,7 +94,7 @@ body {
 }
 
 /* Section headers: sentence case with a small rainbow mark, not grey capitals. */
-.orbit-group-title {
+.qt-group-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -103,7 +103,7 @@ body {
   letter-spacing: 0;
   color: var(--color-text);
 }
-.orbit-group-title::before {
+.qt-group-title::before {
   content: "";
   width: 8px;
   height: 8px;
@@ -122,23 +122,23 @@ body {
 }
 
 /* At-a-glance tiles on the Talk page. */
-.orbit-glance {
+.qt-glance {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.orbit-tile {
+.qt-tile {
   padding: 12px 14px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--color-background) 86%, #ffffff 14%);
   border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 20%, transparent);
   min-width: 0;
 }
-.orbit-tile-label {
+.qt-tile-label {
   font-size: 11px;
   color: var(--color-ink-3);
 }
-.orbit-tile-value {
+.qt-tile-value {
   margin-top: 3px;
   font-size: 13px;
   font-weight: 600;
@@ -149,7 +149,7 @@ body {
 }
 
 /* Status bar: a small floating glass pill instead of a ruled footer. */
-.orbit-statusbar > div {
+.qt-statusbar > div {
   margin: 0 auto 10px;
   width: fit-content;
   max-width: calc(100% - 32px);
@@ -163,17 +163,17 @@ body {
 
 /* Settings: every row is its own floating glass tile with space between,
    instead of one bordered box split by divider lines. */
-.orbit-card {
+.qt-card {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-.orbit-card > .divide-y {
+.qt-card > .divide-y {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.orbit-card > .divide-y > * {
+.qt-card > .divide-y > * {
   border: 0 !important;
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-background) 84%, #ffffff 16%);
@@ -185,27 +185,27 @@ body {
 }
 /* Quiet Type: a tile with an open menu sits above the tiles after it, so the
    menu is never hidden behind the next card (each tile is its own layer). */
-.orbit-card > .divide-y > * {
+.qt-card > .divide-y > * {
   position: relative;
 }
-.orbit-card > .divide-y > *:focus-within,
-.orbit-card > .divide-y > *:has([aria-expanded="true"]) {
+.qt-card > .divide-y > *:focus-within,
+.qt-card > .divide-y > *:has([aria-expanded="true"]) {
   z-index: 20;
 }
-.orbit-card > .divide-y > *:hover {
+.qt-card > .divide-y > *:hover {
   background: color-mix(in srgb, var(--color-background) 80%, #ffffff 20%);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .orbit-card > .divide-y > * {
+  :root:not([data-theme="light"]) .qt-card > .divide-y > * {
     background: color-mix(in srgb, var(--color-background) 90%, #ffffff 10%);
   }
 }
-:root[data-theme="dark"] .orbit-card > .divide-y > * {
+:root[data-theme="dark"] .qt-card > .divide-y > * {
   background: color-mix(in srgb, var(--color-background) 90%, #ffffff 10%);
 }
 
 /* Hero: the living mercury drop and a short line about talking to it. */
-.orbit-hero {
+.qt-hero {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -221,13 +221,13 @@ body {
   border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 20%, transparent);
   box-shadow: 0 10px 30px rgba(10, 12, 24, 0.06);
 }
-.orbit-hero-drop {
+.qt-hero-drop {
   width: 96px;
   height: 96px;
   flex: none;
   cursor: pointer;
 }
-.orbit-hero-text h1 {
+.qt-hero-text h1 {
   margin: 0;
   font-size: 30px;
   font-weight: 400;
@@ -235,7 +235,7 @@ body {
   letter-spacing: 0;
   color: var(--color-text);
 }
-.orbit-hero-text p {
+.qt-hero-text p {
   margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.5;

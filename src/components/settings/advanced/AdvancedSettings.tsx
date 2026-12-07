@@ -68,7 +68,7 @@ export const AdvancedSettings: React.FC = () => {
 
       {experimentalEnabled && (
         <SettingsGroup title={t("settings.advanced.groups.experimental")}>
-          {/* Orbit: speech-to-text only, so the AI post-processing switch is not offered. */}
+          {/* Quiet Type: speech-to-text only, so the AI post-processing switch is not offered. */}
           <KeyboardImplementationSelector
             descriptionMode="tooltip"
             grouped={true}

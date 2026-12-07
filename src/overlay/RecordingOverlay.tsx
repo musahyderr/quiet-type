@@ -2,10 +2,10 @@ import { listen } from "@tauri-apps/api/event";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./RecordingOverlay.css";
-import "./OrbitPill.css"; // Orbit: blue pill skin
-import OrbitOrb from "./OrbitOrb";
-import { useOrbitDesign } from "./orbitDesign";
-import OrbitLiveWords from "./OrbitLiveWords";
+import "./QtPill.css"; // Quiet Type: blue pill skin
+import QtOrb from "./QtOrb";
+import { useQtDesign } from "./qtDesign";
+import QtLiveWords from "./QtLiveWords";
 import { commands, events } from "@/bindings";
 import type {
   Notice,
@@ -49,11 +49,11 @@ const NOTICE_PILL_CHROME = 49;
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
-  // Orbit: chosen pill design ("caret" or "bloom"), shared with the settings window.
-  const orbitDesign = useOrbitDesign();
+  // Quiet Type: chosen pill design ("caret" or "bloom"), shared with the settings window.
+  const qtDesign = useQtDesign();
   useEffect(() => {
-    document.documentElement.dataset.orbitDesign = orbitDesign;
-  }, [orbitDesign]);
+    document.documentElement.dataset.qtDesign = qtDesign;
+  }, [qtDesign]);
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // `Stream::play()` returning does not mean hardware callbacks are flowing.
@@ -396,15 +396,15 @@ const RecordingOverlay: React.FC = () => {
           style={liveNotice && !open ? { width: noticeWidth } : undefined}
           onClick={dismissNotice}
         >
-          <OrbitOrb
-            design={orbitDesign}
+          <QtOrb
+            design={qtDesign}
             levels={levels}
             ready={captureReady}
             calm={working}
             open={open}
             leaving={!isVisible}
           />
-          <span className="orbit-gloss" />
+          <span className="qt-gloss" />
           <div className="stext">
             <div className="stext-clip">
               <div
@@ -419,9 +419,9 @@ const RecordingOverlay: React.FC = () => {
                     </span>
                   )}
                   {noticeText && <span className="ndetail">{noticeText}</span>}
-                  {/* Orbit: one span per word, keyed by position, so a predicted
+                  {/* Quiet Type: one span per word, keyed by position, so a predicted
                       word fades from black to blue in place once confirmed. */}
-                  <OrbitLiveWords
+                  <QtLiveWords
                     committed={streamText.committed}
                     tentative={streamText.tentative}
                   />
@@ -467,13 +467,13 @@ const RecordingOverlay: React.FC = () => {
         style={shownNotice ? { width: noticeWidth } : undefined}
         onClick={dismissNotice}
       >
-        <OrbitOrb
-          design={orbitDesign}
+        <QtOrb
+          design={qtDesign}
           levels={levels}
           ready={captureReady}
           calm={working}
         />
-        <span className="orbit-gloss" />
+        <span className="qt-gloss" />
         {shownNotice
           ? noticeRow
           : working

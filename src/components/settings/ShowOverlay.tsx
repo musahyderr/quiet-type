@@ -5,10 +5,10 @@ import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
 import type { OverlayPosition, OverlayStyle } from "@/bindings";
 import {
-  getOrbitDesign,
-  setOrbitDesign,
-  type OrbitDesign,
-} from "@/overlay/orbitDesign";
+  getQtDesign,
+  setQtDesign,
+  type QtDesign,
+} from "@/overlay/qtDesign";
 
 interface ShowOverlayProps {
   descriptionMode?: "inline" | "tooltip";
@@ -19,9 +19,9 @@ export const ShowOverlay: React.FC<ShowOverlayProps> = React.memo(
   ({ descriptionMode = "tooltip", grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
-    // Orbit: pill design, stored where the overlay window reads it.
-    const [orbitDesign, setOrbitDesignState] =
-      React.useState<OrbitDesign>(getOrbitDesign);
+    // Quiet Type: pill design, stored where the overlay window reads it.
+    const [qtDesign, setQtDesignState] =
+      React.useState<QtDesign>(getQtDesign);
 
     const styleOptions = [
       {
@@ -104,11 +104,11 @@ export const ShowOverlay: React.FC<ShowOverlayProps> = React.memo(
                 { value: "caret", label: "Mercury caret" },
                 { value: "bloom", label: "Dot bloom" },
               ]}
-              selectedValue={orbitDesign}
+              selectedValue={qtDesign}
               onSelect={(value) => {
-                const design = value as OrbitDesign;
-                setOrbitDesign(design);
-                setOrbitDesignState(design);
+                const design = value as QtDesign;
+                setQtDesign(design);
+                setQtDesignState(design);
               }}
             />
           </SettingContainer>

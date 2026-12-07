@@ -15,7 +15,7 @@ import {
 import "./App.css";
 import "@fontsource-variable/manrope";
 import "@fontsource/instrument-serif";
-import "./styles/orbit.css"; // Orbit: mercury styling
+import "./styles/qt.css"; // Quiet Type: mercury styling
 import SecureInputWarning from "./components/SecureInputWarning";
 import Footer from "./components/footer";
 import { OnboardingFlow } from "./components/onboarding/OnboardingFlow";
@@ -327,7 +327,7 @@ function App() {
         <ErrorBoundary context="What's New">
           <WhatsNewGate />
         </ErrorBoundary>
-        {/* Main content area that takes remaining space (Orbit: tab bar on top) */}
+        {/* Main content area that takes remaining space (Quiet Type: tab bar on top) */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <Sidebar
             activeSection={currentSection}

@@ -59,7 +59,7 @@ Fonts
 
 Sounds
 ------
-- Start and stop sounds were synthesised for Orbit Voice (original work).
+- Start and stop sounds were synthesised for Quiet Type (original work).
 
 Rust libraries (584)
 ------------------------------

@@ -1,4 +1,4 @@
-// Orbit: licences and credits that must travel with the app (MIT for Handy,
+// Quiet Type: licences and credits that must travel with the app (MIT for Handy,
 // CC-BY-4.0 for NVIDIA's Parakeet, Apache-2.0 for Whisper and SpeechBrain, OFL
 // for the fonts, and every bundled library).
 import React, { useState } from "react";

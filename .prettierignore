@@ -20,6 +20,6 @@ src-tauri/src/catalog/catalog.json
 .DS_Store
 *.log
 
-# Orbit: dev-only design preview pages (not shipped)
+# Quiet Type: dev-only design preview pages (not shipped)
 src/app-preview.html
 src/onboarding-mockup.html

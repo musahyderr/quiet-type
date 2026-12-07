@@ -15,9 +15,9 @@ const HOOK_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Returns the hook's output, or `text` unchanged if there's no hook or it
 /// fails. Dropping the future kills the hook, so callers can cancel it.
-/// Orbit: the hook is switched off. Running whatever executable sits in the data
+/// Quiet Type: the hook is switched off. Running whatever executable sits in the data
 /// folder on every dictation would let any program that drops a file there
-/// rewrite what gets pasted. Orbit Voice is speech to text only.
+/// rewrite what gets pasted. Quiet Type is speech to text only.
 const HOOKS_ENABLED: bool = false;
 
 pub async fn apply(app: &AppHandle, text: String) -> String {

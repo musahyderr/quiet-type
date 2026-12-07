@@ -1,4 +1,4 @@
-// Orbit: three glass tiles on the Talk page showing, at a glance, the key you
+// Quiet Type: three glass tiles on the Talk page showing, at a glance, the key you
 // hold, the language and voice in use, and the microphone.
 import React from "react";
 import { useSettings } from "../../hooks/useSettings";
@@ -45,13 +45,13 @@ function voiceLabel(modelId: string | undefined): string {
 }
 
 const Tile: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="orbit-tile">
-    <div className="orbit-tile-label">{label}</div>
-    <div className="orbit-tile-value">{value}</div>
+  <div className="qt-tile">
+    <div className="qt-tile-label">{label}</div>
+    <div className="qt-tile-value">{value}</div>
   </div>
 );
 
-const OrbitGlance: React.FC = () => {
+const QtGlance: React.FC = () => {
   const { getSetting } = useSettings();
   const bindings = getSetting("bindings") as
     | Record<string, { current_binding?: string }>
@@ -64,7 +64,7 @@ const OrbitGlance: React.FC = () => {
     | undefined;
   const model = getSetting("selected_model") as string | undefined;
   return (
-    <div className="orbit-glance">
+    <div className="qt-glance">
       <Tile
         label="Hold to talk"
         value={keyLabel(bindings?.transcribe?.current_binding)}
@@ -85,4 +85,4 @@ const OrbitGlance: React.FC = () => {
   );
 };
 
-export default OrbitGlance;
+export default QtGlance;

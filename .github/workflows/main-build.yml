@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Orbit: laptops only for now.
+          # Quiet Type: laptops only for now.
           # Windows x64 covers Windows 10 and 11 (and runs on Windows 11 ARM laptops through emulation).
           - platform: "windows-latest"
             args: ""
@@ -36,7 +36,7 @@ jobs:
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}
       upload-artifacts: true
-      sign-binaries: false # Orbit: no signing certificates yet
+      sign-binaries: false # Quiet Type: no signing certificates yet
     secrets: inherit
 
   # ---- Quiet Type proof checks (results go into trust.json) ----

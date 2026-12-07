@@ -3,7 +3,7 @@
 // when the pointer arrives it gives one small splash and leans gently toward it.
 // Drawn about 30 times a second and only while it is on screen.
 import React, { useEffect, useRef } from "react";
-import { drawBead } from "@/overlay/OrbitOrb";
+import { drawBead } from "@/overlay/QtOrb";
 import mark from "@/assets/quiet-type-q.png";
 
 const PALETTE = [
@@ -15,7 +15,7 @@ const PALETTE = [
   "rgb(92,196,176)",
 ];
 
-const OrbitHero: React.FC = () => {
+const QtHero: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: 0, y: 0, over: false, enteredAt: -1e9 });
 
@@ -124,10 +124,10 @@ const OrbitHero: React.FC = () => {
   }, []);
 
   return (
-    <div className="orbit-hero">
+    <div className="qt-hero">
       <canvas
         ref={canvasRef}
-        className="orbit-hero-drop"
+        className="qt-hero-drop"
         aria-hidden="true"
         onPointerEnter={() => {
           pointer.current.over = true;
@@ -140,7 +140,7 @@ const OrbitHero: React.FC = () => {
         }}
         onPointerLeave={() => (pointer.current.over = false)}
       />
-      <div className="orbit-hero-text">
+      <div className="qt-hero-text">
         {/* eslint-disable-next-line i18next/no-literal-string */}
         <h1>Talk, and it types.</h1>
         {/* eslint-disable-next-line i18next/no-literal-string */}
@@ -153,4 +153,4 @@ const OrbitHero: React.FC = () => {
   );
 };
 
-export default OrbitHero;
+export default QtHero;

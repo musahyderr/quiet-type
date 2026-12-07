@@ -1,6 +1,6 @@
-"""Orbit: write src-tauri/resources/THIRD_PARTY_NOTICES.txt.
+"""Quiet Type: write src-tauri/resources/THIRD_PARTY_NOTICES.txt.
 
-Lists every Rust crate and npm package that ships inside Orbit Voice (Windows and
+Lists every Rust crate and npm package that ships inside Quiet Type (Windows and
 macOS builds) with its licence and the licence text found in its source folder,
 plus credits for the speech models and fonts. MIT, BSD, Apache, ISC, OFL and
 CC-BY all require these notices to travel with the app.
@@ -21,10 +21,10 @@ OUT = ROOT / "src-tauri" / "resources" / "THIRD_PARTY_NOTICES.txt"
 TARGETS = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin"]
 LICENSE_PREFIXES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
 
-HEADER = """Orbit Voice - licences and credits
+HEADER = """Quiet Type - licences and credits
 ===================================
 
-Orbit Voice is based on Handy (https://github.com/cjpais/Handy).
+Quiet Type is based on Handy (https://github.com/cjpais/Handy).
 
 MIT License
 
@@ -70,7 +70,7 @@ Fonts
 
 Sounds
 ------
-- Start and stop sounds were synthesised for Orbit Voice (original work).
+- Start and stop sounds were synthesised for Quiet Type (original work).
 
 """
 

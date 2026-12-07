@@ -26,7 +26,7 @@ use download::{
 /// for downloading and on-disk resolution.
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub enum ModelSource {
-    /// Direct HTTP download from a URL (Orbit: the official whisper.cpp files on Hugging Face).
+    /// Direct HTTP download from a URL (Quiet Type: the official whisper.cpp files on Hugging Face).
     Url {
         url: String,
         /// Expected SHA-256 for integrity verification; `None` skips it.
@@ -819,7 +819,7 @@ const RETIRED_ONNX_MODELS: &[RetiredOnnxModel] = &[
         size_mb: 192,
         replacement_repo: "musahyderr/parakeet-tdt-0.6b-v3-gguf",
     },
-    // Orbit: SenseVoice is not offered (its licence is not cleared), so it has no
+    // Quiet Type: SenseVoice is not offered (its licence is not cleared), so it has no
     // replacement to migrate to.
     RetiredOnnxModel {
         id: "gigaam-v3-e2e-ctc",
@@ -2719,7 +2719,7 @@ mod tests {
                         retired.id, retired.replacement_repo
                     )
                 });
-            // Orbit: no mirror fallback (downloads come from Hugging Face only).
+            // Quiet Type: no mirror fallback (downloads come from Hugging Face only).
             let _ = replacement;
         }
     }

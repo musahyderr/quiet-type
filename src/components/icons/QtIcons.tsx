@@ -1,4 +1,4 @@
-// Orbit: category icons in the orb style. Thin rounded strokes in the text
+// Quiet Type: category icons in the orb style. Thin rounded strokes in the text
 // colour, each built around a small filled orb.
 import React from "react";
 

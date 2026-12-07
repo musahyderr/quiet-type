@@ -1,4 +1,4 @@
-// Orbit: the recording pill's living layer, drawn on one canvas behind the words.
+// Quiet Type: the recording pill's living layer, drawn on one canvas behind the words.
 //
 // Both designs share a soft prismatic glow at the bottom of the glass: several
 // lobes of muted rainbow light that drift, rise and fall on their own, slowly
@@ -9,10 +9,10 @@
 //   "bloom" - the mercury is a halftone sphere of tiny dots beside your words
 //             that blooms into petals as you speak.
 import React, { useEffect, useRef } from "react";
-import type { OrbitDesign } from "./orbitDesign";
+import type { QtDesign } from "./qtDesign";
 
 type Props = {
-  design: OrbitDesign;
+  design: QtDesign;
   levels: number[];
   ready: boolean;
   calm?: boolean; // transcribing / processing
@@ -20,9 +20,9 @@ type Props = {
   leaving?: boolean; // overlay is hiding
 };
 
-const ROW_H = 40; // matches --ov-base-h in OrbitPill.css
+const ROW_H = 40; // matches --ov-base-h in QtPill.css
 // The canvas reaches this far past the card on every side so the mercury drop
-// is never cut off (matches --orbit-bleed in OrbitPill.css).
+// is never cut off (matches --qt-bleed in QtPill.css).
 const BLEED = 30;
 export const BLOOM_GUTTER = 58; // left space kept for the bloom in an open card (px)
 
@@ -395,7 +395,7 @@ function drawBloom(
   g.globalAlpha = 1;
 }
 
-const OrbitOrb: React.FC<Props> = ({
+const QtOrb: React.FC<Props> = ({
   design,
   levels,
   ready,
@@ -520,7 +520,7 @@ const OrbitOrb: React.FC<Props> = ({
         const glowRise = isOpen ? Math.min(h * 0.4, 46) : h * 0.62;
 
         // Where the writing is: the word being typed right now and how far
-        // through it the reveal has got (OrbitLiveWords stamps each word with
+        // through it the reveal has got (QtLiveWords stamps each word with
         // data-start / data-dur on this same clock). The bead rides that point.
         let endX = -1;
         let endY = -1;
@@ -744,7 +744,7 @@ const OrbitOrb: React.FC<Props> = ({
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  return <canvas ref={canvasRef} className="orbit-waves" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="qt-waves" aria-hidden="true" />;
 };
 
-export default OrbitOrb;
+export default QtOrb;
