@@ -98,6 +98,9 @@ fn finish_without_text(
     emit_transcription_complete(app, empty_outcome(input_silent), sample_count, stop_time);
 }
 
+/// How long a new recording waits for a voice before it ends itself.
+const NO_VOICE_GRACE: Duration = Duration::from_millis(2500);
+
 const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(25);
 
 /// Deadline for the whole post-processing step, retries included. The HTTP
@@ -666,6 +669,34 @@ impl ShortcutAction for TranscribeAction {
                     if rm_clone.is_recording_readiness_current(generation) {
                         rm_clone.apply_mute();
                     }
+
+                    // A press with no voice after it (an accidental tap) ends
+                    // quietly instead of leaving the pill up. Once any speech is
+                    // heard the recording runs until the user stops it.
+                    if vad_policy == VadPolicy::Disabled {
+                        return;
+                    }
+                    let deadline = Instant::now() + NO_VOICE_GRACE;
+                    while Instant::now() < deadline {
+                        if !rm_clone.is_recording_readiness_current(generation)
+                            || rm_clone.speech_heard()
+                        {
+                            return;
+                        }
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    // A held key is deliberate (push-to-talk while thinking):
+                    // only a tap that left recording on is ended. Checked
+                    // last, right before the cancel, to keep the window for a
+                    // stop landing in between as small as possible.
+                    if !crate::transcription_coordinator::transcribe_key_held()
+                        && rm_clone.is_recording()
+                        && rm_clone.is_recording_readiness_current(generation)
+                        && !rm_clone.speech_heard()
+                    {
+                        log::info!("No voice in the first {NO_VOICE_GRACE:?}; ending the recording");
+                        utils::cancel_current_operation(&app_clone);
+                    }
                 });
             }
             Err(e) => {
@@ -959,7 +990,7 @@ impl ShortcutAction for TranscribeAction {
                                                 notices::raise(&ah_clone, notice)
                                             }
                                             (true, None) => {
-                                                utils::hide_recording_overlay(&ah_clone)
+                                                utils::finish_recording_overlay(&ah_clone)
                                             }
                                             (false, Some(notice)) => {
                                                 notices::raise_without_overlay(&ah_clone, notice)

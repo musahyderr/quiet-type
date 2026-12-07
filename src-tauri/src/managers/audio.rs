@@ -489,6 +489,8 @@ pub struct AudioRecordingManager {
     /// VAD-passed frames for live streaming, via a shared `StreamRouter`
     /// (captured directly, not via Tauri state — see its docs).
     on_audio: AudioFrameCallback,
+    /// The current recording has passed speech through the VAD.
+    speech_heard: Arc<AtomicBool>,
     is_open: Arc<Mutex<bool>>,
     is_recording: Arc<Mutex<bool>>,
     mute_state: Arc<Mutex<MuteState>>,
@@ -533,7 +535,16 @@ impl AudioRecordingManager {
             let app_handle = app.clone();
             Arc::new(move |levels| utils::emit_levels(&app_handle, &levels))
         };
-        let on_audio: AudioFrameCallback = Arc::new(move |frame| stream_router.feed(frame));
+        // Frames reach this callback only once the VAD hears speech, so it also
+        // marks the recording as having a voice in it.
+        let speech_heard = Arc::new(AtomicBool::new(false));
+        let on_audio: AudioFrameCallback = {
+            let speech_heard = Arc::clone(&speech_heard);
+            Arc::new(move |frame| {
+                speech_heard.store(true, Ordering::Release);
+                stream_router.feed(frame)
+            })
+        };
 
         let manager = Self {
             state: Arc::new(Mutex::new(RecordingState::Idle)),
@@ -546,6 +557,7 @@ impl AudioRecordingManager {
             airpods_mode: Arc::new(AtomicBool::new(settings.airpods_mode)),
             on_levels,
             on_audio,
+            speech_heard,
             is_open: Arc::new(Mutex::new(false)),
             is_recording: Arc::new(Mutex::new(false)),
             mute_state: Arc::new(Mutex::new(MuteState::default())),
@@ -1062,6 +1074,7 @@ impl AudioRecordingManager {
             }
 
             let (ready_tx, receiver) = mpsc::channel();
+            self.speech_heard.store(false, Ordering::Release);
             let sink = CaptureSink::new(
                 self.lend_vad()?,
                 vad_policy,
@@ -1230,6 +1243,12 @@ impl AudioRecordingManager {
 
     pub fn cancel_generation(&self) -> u64 {
         self.cancel_generation.load(Ordering::Acquire)
+    }
+
+    /// Whether the current recording has had any speech pass the VAD. With VAD
+    /// off every frame passes, so the auto-stop doesn't run then at all.
+    pub fn speech_heard(&self) -> bool {
+        self.speech_heard.load(Ordering::Acquire)
     }
 
     /// Whether the last stopped recording's device sent only digital silence.

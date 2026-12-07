@@ -5,7 +5,17 @@ use log::{debug, error, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::mpsc::{self, Sender};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+
+/// A transcribe key is physically down right now. Read by the no-voice
+/// auto-stop, which must never end a recording the user is still holding.
+static TRANSCRIBE_KEY_HELD: AtomicBool = AtomicBool::new(false);
+
+/// Whether a transcribe shortcut key is being held down.
+pub fn transcribe_key_held() -> bool {
+    TRANSCRIBE_KEY_HELD.load(Ordering::Acquire)
+}
 use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
@@ -290,6 +300,9 @@ impl CoordinatorState {
     }
 
     fn on_input(&mut self, input: InputEvent, now: Instant) -> Option<Effect> {
+        if !input.external && is_transcribe_binding(&input.binding_id) {
+            TRANSCRIBE_KEY_HELD.store(input.is_pressed, Ordering::Release);
+        }
         let pending_release_binding = self
             .pending_release
             .as_ref()
