@@ -22,7 +22,8 @@ only allowed licences.
 ## Download
 
 Windows installers are on the [Releases](https://github.com/musahyderr/quiet-type/releases)
-page, built by this repo's public cloud build. Until the installer is signed, Windows may say
+page, each with a `SHA256SUMS.txt` you can check the file against. Setup fetches Microsoft
+WebView2 if your computer doesn't have it. Until the installer is signed, Windows may say
 "Windows protected your PC": choose **More info**, then **Run anyway**. To remove Quiet Type,
 use Windows' **Settings > Apps**.
 
@@ -58,6 +59,13 @@ for example in your README or About screen:
 
 The licence covers the code, not the name or the logo. If you publish a changed version, please
 give it a different name and logo so people don't mistake it for Quiet Type.
+
+## Credits
+
+- [Handy](https://github.com/cjpais/Handy) by CJ Pais (MIT): the app this one grew from.
+- [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC-BY-4.0): English speech model.
+- [Whisper small](https://huggingface.co/openai/whisper-small) by OpenAI (Apache-2.0): Hindi and Urdu speech model.
+- [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team (MIT): tells speech from silence.
 
 The speech models are not ours: each keeps its maker's licence (listed in the app under
 About → Licences and in [THIRD_PARTY_NOTICES](src-tauri/resources/THIRD_PARTY_NOTICES.txt)).

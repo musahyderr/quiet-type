@@ -3,7 +3,7 @@
   "productName": "Quiet Type",
   "mainBinaryName": "quiet-type",
   "version": "0.10.2",
-  "identifier": "com.orbit.voice",
+  "identifier": "com.musahyderr.quiettype",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
