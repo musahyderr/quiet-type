@@ -928,6 +928,25 @@
           "show": "Show all licences",
           "error": "Could not open the licence file."
         }
+      },
+      "local": {
+        "title": "100% on this computer",
+        "voice": {
+          "title": "Your voice never leaves this computer",
+          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+        },
+        "offline": {
+          "title": "Works with the internet off",
+          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+        },
+        "tracking": {
+          "title": "No account, no tracking",
+          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+        },
+        "history": {
+          "title": "Your history stays here, encrypted",
+          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+        }
       }
     }
   },

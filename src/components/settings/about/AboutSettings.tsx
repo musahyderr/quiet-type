@@ -10,6 +10,9 @@ import { ColourThemeSelector } from "../ColourThemeSelector";
 import { LogDirectory } from "../debug";
 import { Licenses } from "./Licenses";
 
+/** What "100% local" means, point by point (keys under settings.about.local). */
+const LOCAL_POINTS = ["voice", "offline", "tracking", "history"] as const;
+
 export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
   const [version, setVersion] = useState("");
@@ -45,6 +48,21 @@ export const AboutSettings: React.FC = () => {
 
         <AppDataDirectory descriptionMode="tooltip" grouped={true} />
         <LogDirectory grouped={true} />
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.about.local.title")}>
+        {LOCAL_POINTS.map((key) => (
+          <SettingContainer
+            key={key}
+            title={t(`settings.about.local.${key}.title`)}
+            description={t(`settings.about.local.${key}.body`)}
+            descriptionMode="inline"
+            grouped={true}
+            layout="stacked"
+          >
+            {null}
+          </SettingContainer>
+        ))}
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.about.acknowledgments.title")}>
