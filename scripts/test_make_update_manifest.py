@@ -171,5 +171,43 @@ class MacFileChecks(unittest.TestCase):
         m.one_per_kind([a, m.MacFile(Path("c.app.tar.gz"), "x86_64")], "update files")
 
 
+class LinuxTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def elf(self, name: str, machine: int) -> Path:
+        p = self.dir / name
+        p.write_bytes(b"\x7fELF" + b"\0" * 14 + struct.pack("<H", machine) + b"\0" * 40)
+        return p
+
+    def test_manifest_has_linux_entry_pointing_at_the_appimage(self):
+        manifest = m.build_manifest("0.10.3", "", "WIN", "t", None, "LIN")
+        self.assertEqual(manifest["platforms"]["linux-x86_64"], {
+            "signature": "LIN",
+            "url": "https://github.com/musahyderr/quiet-type/releases/download/v0.10.3/QuietType-0.10.3-linux-x86_64.AppImage",
+        })
+        self.assertNotIn("linux-x86_64", m.build_manifest("0.10.3", "", "WIN", "t")["platforms"])
+
+    def test_accepts_x86_64_appimage_and_deb(self):
+        m.check_linux_file(self.elf("Quiet Type_0.10.3_amd64.AppImage", 0x3E), "0.10.3", ".AppImage")
+        deb = self.dir / "Quiet Type_0.10.3_amd64.deb"
+        deb.write_bytes(b"!<arch>\n")
+        m.check_linux_file(deb, "0.10.3", ".deb")
+
+    def test_refuses_wrong_version_arm_or_wrong_file(self):
+        with self.assertRaises(m.ReleaseError):
+            m.check_linux_file(self.elf("Quiet Type_0.10.2_amd64.AppImage", 0x3E), "0.10.3", ".AppImage")
+        with self.assertRaises(m.ReleaseError):
+            m.check_linux_file(self.elf("Quiet Type_0.10.3_aarch64.AppImage", 0xB7), "0.10.3", ".AppImage")
+        with self.assertRaises(m.ReleaseError):
+            m.check_linux_file(self.elf("Quiet Type_0.10.3_amd64.AppImage", 0xB7), "0.10.3", ".AppImage")
+        with self.assertRaises(m.ReleaseError):
+            m.check_linux_file(self.elf("Quiet Type_0.10.3_amd64.deb", 0x3E), "0.10.3", ".AppImage")
+
+
 if __name__ == "__main__":
     unittest.main()

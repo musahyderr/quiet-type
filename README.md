@@ -31,6 +31,9 @@ Intel Macs. The Mac app isn't signed by Apple, so the first time macOS blocks it
 **System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to the
 message about Quiet Type. The full steps are in [docs/RELEASING.md](docs/RELEASING.md#what-mac-users-must-do-the-first-time).
 
+Linux (x64) builds are being added: a `.deb`, an `.AppImage` and an `.rpm`. The default shortcut
+there is Ctrl+Alt+Space.
+
 ## Privacy
 
 This program will not transfer any information to other networked systems unless specifically

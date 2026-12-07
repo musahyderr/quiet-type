@@ -2,13 +2,16 @@
 
     python scripts/make_update_manifest.py "<path to Quiet Type_X.Y.Z_x64-setup.exe>" [--notes "What changed"]
         [--mac <quiet-type-...-apple-darwin.app.tar.gz> ...] [--dmg <Quiet Type_X.Y.Z_....dmg> ...]
+        [--appimage <Quiet Type_X.Y.Z_amd64.AppImage>] [--deb <Quiet Type_X.Y.Z_amd64.deb>]
 
 What it does:
   1. Copies the installer into a new folder next to it, under the name the release uses
      (QuietType-X.Y.Z-x64-setup.exe). Mac files from the cloud build, if given, are copied too,
      as QuietType-X.Y.Z-mac-apple-silicon.app.tar.gz / -mac-intel.app.tar.gz (the in-app update
-     files) and QuietType-X.Y.Z-mac-apple-silicon.dmg / -mac-intel.dmg (the downloads).
-  2. Signs the installer and each Mac update file with your update key by running
+     files) and QuietType-X.Y.Z-mac-apple-silicon.dmg / -mac-intel.dmg (the downloads). Linux
+     files, if given, become QuietType-X.Y.Z-linux-x86_64.AppImage (download and in-app update file)
+     and QuietType-X.Y.Z-linux-x86_64.deb.
+  2. Signs the installer, each Mac update file and the AppImage with your update key by running
      `bun tauri signer sign`. The key is read by the Tauri signer from TAURI_SIGNING_PRIVATE_KEY_PATH
      and TAURI_SIGNING_PRIVATE_KEY_PASSWORD in your own shell; this script never reads, prints or
      stores it.
@@ -72,10 +75,29 @@ def release_url(version: str, name: str) -> str:
     return f"https://github.com/{REPO}/releases/download/v{version}/{name}"
 
 
+LINUX_PLATFORM = "linux-x86_64"
+# ELF machine numbers.
+ELF_X86_64 = 0x3E
+
+
+def linux_appimage_name(version: str) -> str:
+    return f"QuietType-{version}-linux-x86_64.AppImage"
+
+
+def linux_deb_name(version: str) -> str:
+    return f"QuietType-{version}-linux-x86_64.deb"
+
+
 def build_manifest(
-    version: str, notes: str, signature: str, pub_date: str, mac_signatures: dict | None = None
+    version: str,
+    notes: str,
+    signature: str,
+    pub_date: str,
+    mac_signatures: dict | None = None,
+    linux_signature: str | None = None,
 ) -> dict:
-    """latest.json. `mac_signatures` maps a Mac kind ("aarch64", "x86_64") to its update's signature."""
+    """latest.json. `mac_signatures` maps a Mac kind ("aarch64", "x86_64") to its update's signature;
+    `linux_signature` is the AppImage's (Tauri updates a Linux copy by replacing its AppImage)."""
     entry = {"signature": signature, "url": release_url(version, asset_name(version))}
     # Quiet Type installs per user with the NSIS setup.exe, so both Windows keys point at it.
     platforms = {"windows-x86_64": dict(entry), "windows-x86_64-nsis": dict(entry)}
@@ -83,6 +105,11 @@ def build_manifest(
         platforms[MAC_KINDS[arch]["platform"]] = {
             "signature": sig,
             "url": release_url(version, mac_update_name(version, arch)),
+        }
+    if linux_signature:
+        platforms[LINUX_PLATFORM] = {
+            "signature": linux_signature,
+            "url": release_url(version, linux_appimage_name(version)),
         }
     return {"version": version, "notes": notes, "pub_date": pub_date, "platforms": platforms}
 
@@ -167,6 +194,24 @@ def inspect_dmg(path: Path, version: str) -> MacFile:
     raise ReleaseError(f"Can't tell from its name which kind of Mac {name} is for.")
 
 
+def check_linux_file(path: Path, version: str, suffix: str) -> None:
+    """Checks a Linux .AppImage or .deb from the cloud build: name, version and x86_64."""
+    name = path.name
+    if not name.lower().endswith(suffix.lower()):
+        raise ReleaseError(f"{name} is not a {suffix} file.")
+    found = re.findall(r"\d+\.\d+\.\d+", name)
+    if not found or found[0] != version:
+        raise ReleaseError(f"{name} is version {found[0] if found else 'unknown'}, but tauri.conf.json says {version}.")
+    lowered = name.lower()
+    if not ("amd64" in lowered or "x86_64" in lowered):
+        raise ReleaseError(f"{name} is not for x86_64 Linux (Quiet Type ships only that for now).")
+    if suffix == ".AppImage":
+        with open(path, "rb") as f:
+            head = f.read(20)
+        if len(head) < 20 or head[:4] != b"\x7fELF" or struct.unpack("<H", head[18:20])[0] != ELF_X86_64:
+            raise ReleaseError(f"{name} is not an x86_64 Linux program.")
+
+
 def one_per_kind(files: list[MacFile], what: str) -> None:
     seen: dict[str, Path] = {}
     for f in files:
@@ -234,6 +279,8 @@ def main() -> int:
     parser.add_argument(
         "--dmg", type=Path, action="append", default=[], help="A Mac .dmg from the cloud build (repeat for each)"
     )
+    parser.add_argument("--appimage", type=Path, help="The Linux .AppImage from the cloud build")
+    parser.add_argument("--deb", type=Path, help="The Linux .deb from the cloud build")
     args = parser.parse_args()
     try:
         conf = json.loads(CONF.read_text(encoding="utf-8"))
@@ -243,7 +290,8 @@ def main() -> int:
         if not installer.is_file():
             raise ReleaseError(f"{installer} does not exist.")
         check_installer_name(installer, version)
-        for f in args.mac + args.dmg:
+        linux = [f for f in (args.appimage, args.deb) if f]
+        for f in args.mac + args.dmg + linux:
             if not f.resolve().is_file():
                 raise ReleaseError(f"{f.resolve()} does not exist.")
         # Check every file before signing anything.
@@ -251,6 +299,10 @@ def main() -> int:
         dmgs = [inspect_dmg(f.resolve(), version) for f in args.dmg]
         one_per_kind(mac_updates, "update files")
         one_per_kind(dmgs, "downloads")
+        if args.appimage:
+            check_linux_file(args.appimage.resolve(), version, ".AppImage")
+        if args.deb:
+            check_linux_file(args.deb.resolve(), version, ".deb")
 
         out = installer.parent / f"update-v{version}"
         out.mkdir(exist_ok=True)
@@ -279,9 +331,19 @@ def main() -> int:
             dmg_copy = out / mac_dmg_name(version, d.arch)
             shutil.copyfile(d.path, dmg_copy)
             uploads.append(dmg_copy)
+        linux_signature = None
+        if args.appimage:
+            appimage_copy = out / linux_appimage_name(version)
+            shutil.copyfile(args.appimage.resolve(), appimage_copy)
+            linux_signature = sign_checked(appimage_copy)
+            uploads.append(appimage_copy)
+        if args.deb:
+            deb_copy = out / linux_deb_name(version)
+            shutil.copyfile(args.deb.resolve(), deb_copy)
+            uploads.append(deb_copy)
 
         pub_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        manifest = build_manifest(version, args.notes, signature, pub_date, mac_signatures)
+        manifest = build_manifest(version, args.notes, signature, pub_date, mac_signatures, linux_signature)
         (out / "latest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         uploads.append(out / "latest.json")
     except ReleaseError as e:
@@ -291,6 +353,8 @@ def main() -> int:
     print(f"\nReady in {out}")
     print("In-app updates for: " + ", ".join(manifest["platforms"]))
     missing = [MAC_KINDS[a]["label"] for a in MAC_KINDS if a not in mac_signatures]
+    if not linux_signature:
+        missing.append("linux-x86_64")
     if missing:
         print("No in-app update for: " + ", ".join(missing) + " (those copies just won't be offered this version)")
     print("Upload these files to the release (it must exist, and be published as Latest):")

@@ -4,7 +4,8 @@ Installed copies of Quiet Type check
 `https://github.com/musahyderr/quiet-type/releases/latest/download/latest.json` when they start
 (unless the user turned update checks off). If that file names a newer version, the footer shows
 **Update available**, and one click downloads the installer, checks its signature and restarts the app.
-This works on Windows and on Mac (Apple silicon and Intel).
+This works on Windows, on Mac (Apple silicon and Intel), and on Linux for people who use the
+AppImage.
 
 The signature is how the app knows an update really came from you. You sign each installer with a
 **private key** that stays on your computer. The app carries the matching **public key** and refuses
@@ -109,6 +110,29 @@ result from the website.
 
 The Mac app is **not signed by Apple** (that costs $99 a year), so nothing about it is secret and the
 cloud build needs no key. Your update key still signs the update files, on your laptop.
+
+## Getting the Linux files
+
+The same **Main Branch Build** run also builds Linux (x64 only for now). In its **Artifacts**, download:
+
+- `quiet-type-ubuntu-22.04-x86_64-unknown-linux-gnu`: the `.deb` (Ubuntu, Debian, Mint and similar)
+- `quiet-type-ubuntu-24.04-x86_64-unknown-linux-gnu`: the `.AppImage` (runs on most Linux systems)
+  and an `.rpm` (Fedora and similar)
+
+Unzip them into `Downloads\linux` the same way, then add these to the long command in step 5 (if
+a file isn't where the command says, look inside its unzipped folder and fix the path):
+
+```powershell
+--appimage "$env:USERPROFILE\Downloads\linux\quiet-type-ubuntu-24.04-x86_64-unknown-linux-gnu\appimage\Quiet Type_0.10.3_amd64.AppImage" --deb "$env:USERPROFILE\Downloads\linux\quiet-type-ubuntu-22.04-x86_64-unknown-linux-gnu\Quiet Type_0.10.3_amd64.deb"
+```
+
+The script signs the AppImage (it's also the file Linux copies update themselves from) and adds
+`linux-x86_64` to `latest.json`. People who installed the `.deb` update by downloading the new
+`.deb`. The script doesn't handle the `.rpm` yet; upload it by hand with `gh release upload` if you
+want to offer it.
+
+On Linux the key that locks the history is kept in an owner-only file, not yet in the system's
+keyring as on Windows and Mac.
 
 ## What Mac users must do the first time
 
