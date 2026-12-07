@@ -19,7 +19,8 @@
     "postProcessing": "Post Process",
     "history": "History",
     "debug": "Debug",
-    "about": "About"
+    "about": "About",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -1025,5 +1026,31 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

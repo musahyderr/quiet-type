@@ -19,7 +19,8 @@
     "postProcessing": "Post proceso",
     "history": "Historial",
     "debug": "Depuración",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "Sin soporte oficial",
@@ -1025,5 +1026,31 @@
     "learnMore": "Cómo solucionarlo",
     "recorderBlocked": "Ahora mismo no se pueden grabar atajos: Secure Input de macOS está bloqueando los eventos de teclado. Resuelve primero el aviso de Secure Input.",
     "dismiss": "Descartar"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

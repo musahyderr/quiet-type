@@ -19,7 +19,8 @@
     "postProcessing": "Naverwerking",
     "history": "Geschiedenis",
     "debug": "Probleemoplossing",
-    "about": "Over Quiet Type"
+    "about": "Over Quiet Type",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "Niet officieel ondersteund",
@@ -1025,5 +1026,31 @@
     "learnMore": "Hoe je dit oplost",
     "recorderBlocked": "Sneltoetsen kunnen nu niet worden opgenomen — Secure Input van macOS blokkeert toetsgebeurtenissen. Los eerst de Secure Input-waarschuwing op.",
     "dismiss": "Sluiten"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

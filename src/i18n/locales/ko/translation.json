@@ -19,7 +19,8 @@
     "postProcessing": "후처리",
     "history": "히스토리",
     "debug": "디버그",
-    "about": "정보"
+    "about": "정보",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",
@@ -1025,5 +1026,31 @@
     "learnMore": "해결 방법",
     "recorderBlocked": "지금은 단축키를 등록할 수 없습니다. macOS Secure Input이 키 이벤트를 차단하고 있습니다. Secure Input 경고를 먼저 해결하세요.",
     "dismiss": "닫기"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

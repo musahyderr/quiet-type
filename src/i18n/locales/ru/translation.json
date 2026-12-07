@@ -19,7 +19,8 @@
     "postProcessing": "Постобработка",
     "history": "История",
     "debug": "Отладка",
-    "about": "О программе"
+    "about": "О программе",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "Официально не поддерживается",
@@ -1025,5 +1026,31 @@
     "learnMore": "Как это исправить",
     "recorderBlocked": "Сейчас нельзя записать сочетание клавиш — Secure Input в macOS блокирует события клавиш. Сначала устраните предупреждение о Secure Input.",
     "dismiss": "Скрыть"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

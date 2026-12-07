@@ -1,8 +1,9 @@
-/* Quiet Type: mercury styling for the settings window. Colors come from
-   theme.css; this adds the hero drop, a soft silver backdrop, a glass sidebar
-   and quieter cards. */
+/* Quiet Type: the settings window, styled after the website. A quiet left
+   column, a numbered page heading with one italic serif word, settings set
+   apart by space instead of boxes, and one accent colour per page. Colours
+   come from theme.css; the accent overrides --color-logo-primary per page so
+   every switch, focus ring and highlight follows it. */
 
-/* Type: Manrope for the interface, Instrument Serif for titles. */
 body,
 button,
 input,
@@ -10,235 +11,205 @@ select,
 textarea {
   font-family: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
 }
-.qt-serif,
-.qt-hero-text h1,
-.qt-group-title {
+.qt-serif {
   font-family: "Instrument Serif", Georgia, serif;
 }
-
 body {
-  background:
-    radial-gradient(
-      120% 60% at 100% 0%,
-      color-mix(in srgb, var(--color-logo-primary) 10%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      90% 60% at 0% 100%,
-      color-mix(in srgb, #5cc4b0 7%, transparent),
-      transparent 60%
-    ),
-    var(--color-background);
+  background: var(--color-background);
 }
 
-/* Top tab bar: the logo and a floating glass row of pill tabs. */
-.qt-topbar {
+/* One accent per page: the website's six prism colours. */
+[data-section="general"] { --qt-accent: #ec8070; }
+[data-section="models"] { --qt-accent: #8e68de; }
+[data-section="history"] { --qt-accent: #5cc4b0; }
+[data-section="advanced"] { --qt-accent: #d668a8; }
+[data-section="postprocessing"] { --qt-accent: #ecba68; }
+[data-section="about"] { --qt-accent: #4e70e2; }
+[data-section="debug"] { --qt-accent: #8b8d94; }
+[data-section] {
+  --color-logo-primary: var(--qt-accent);
+  --color-background-ui: var(--qt-accent);
+}
+
+/* The left column. */
+.qt-rail {
+  flex: none;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0 16px 20px;
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-background));
+}
+.qt-rail-logo {
+  margin-bottom: 30px;
+}
+.qt-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.qt-rail-item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding: 12px 18px 6px;
-  flex: none;
+  padding: 7px 0;
+  font-size: 14px;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: color 0.2s;
 }
-.qt-topbar-logo {
-  flex: none;
+.qt-rail-item:hover {
+  color: var(--color-text);
 }
-.qt-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-background) 70%, #ffffff 8%);
-  border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 22%, transparent);
-  box-shadow: 0 6px 18px rgba(10, 12, 24, 0.08);
-  backdrop-filter: blur(14px) saturate(1.2);
-  overflow-x: auto;
-  scrollbar-width: none;
+.qt-rail-item:focus-visible {
+  outline: 2px solid var(--qt-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
-.qt-tab {
+.qt-rail-num {
+  width: 18px;
+  font: 10.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  opacity: 0.55;
+}
+.qt-rail-item[aria-current="page"] {
+  color: var(--color-text);
+}
+.qt-rail-item[aria-current="page"] .qt-rail-num {
+  color: var(--qt-accent);
+  opacity: 1;
+}
+.qt-rail-item[aria-current="page"]::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--qt-accent), transparent);
+}
+
+/* Contribute: small, at the bottom, out of the way. */
+.qt-contribute {
+  all: unset;
+  margin-top: auto;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
-  border: 0;
-  background: transparent;
+  font-size: 11.5px;
   color: var(--color-ink-2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--color-line);
   cursor: pointer;
   transition:
-    background-color 200ms ease,
-    color 200ms ease;
+    color 0.2s,
+    box-shadow 0.2s;
 }
-.qt-tab:hover {
+.qt-contribute span {
+  color: #e889b4;
+  font-size: 10px;
+}
+.qt-contribute:hover,
+.qt-contribute:focus-visible {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-mid-gray) 12%, transparent);
-}
-.qt-tab:focus-visible {
-  outline: 2px solid var(--color-logo-primary);
-  outline-offset: 1px;
-}
-.qt-tab-active,
-.qt-tab-active:hover {
-  color: var(--color-text);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-logo-primary) 34%, transparent),
-    color-mix(in srgb, #5cc4b0 18%, transparent)
-  );
-  box-shadow: inset 0 0 0 0.5px
-    color-mix(in srgb, var(--color-logo-primary) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #e889b4 60%, transparent);
 }
 
-/* Section headers: sentence case with a small rainbow mark, not grey capitals. */
+/* The page. */
+.qt-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 30px 40px 48px;
+  gap: 8px;
+}
+.qt-page-head h1 {
+  margin: 0 0 18px;
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+.qt-page-head em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--qt-accent);
+}
+
+/* Groups: a small mono label and a hairline, then rows separated by space. */
 .qt-group-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 21px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--color-text);
-}
-.qt-group-title::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: conic-gradient(
-    #4e70e2,
-    #8e68de,
-    #d668a8,
-    #ecba68,
-    #5cc4b0,
-    #4e70e2
-  );
-  box-shadow: 0 0 6px
-    color-mix(in srgb, var(--color-logo-primary) 50%, transparent);
-  flex: none;
-}
-
-/* At-a-glance tiles on the Talk page. */
-.qt-glance {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.qt-tile {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--color-background) 86%, #ffffff 14%);
-  border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 20%, transparent);
-  min-width: 0;
-}
-.qt-tile-label {
-  font-size: 11px;
+  gap: 12px;
+  margin: 18px 0 2px;
+  font: 400 11px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--color-ink-3);
 }
-.qt-tile-value {
-  margin-top: 3px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.qt-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
 }
-
-/* Status bar: a small floating glass pill instead of a ruled footer. */
-.qt-statusbar > div {
-  margin: 0 auto 10px;
-  width: fit-content;
-  max-width: calc(100% - 32px);
-  padding: 6px 14px !important;
-  gap: 16px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-background) 80%, #ffffff 10%);
-  border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 20%, transparent);
-  box-shadow: 0 6px 18px rgba(10, 12, 24, 0.08);
+.qt-card > .px-4 {
+  padding-left: 0;
+  padding-right: 0;
 }
-
-/* Settings: every row is its own floating glass tile with space between,
-   instead of one bordered box split by divider lines. */
-.qt-card {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.qt-card > .divide-y {
+.qt-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
-.qt-card > .divide-y > * {
-  border: 0 !important;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--color-background) 84%, #ffffff 16%);
-  /* Quiet Type: one light shadow and no hover animation keep scrolling smooth
-     (dozens of tiles with layered, animated shadows made the window lag). */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent),
-    0 2px 8px rgba(10, 12, 24, 0.06);
-}
-/* Quiet Type: a tile with an open menu sits above the tiles after it, so the
-   menu is never hidden behind the next card (each tile is its own layer). */
-.qt-card > .divide-y > * {
+.qt-rows > * {
   position: relative;
+  border: 0 !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
-.qt-card > .divide-y > *:focus-within,
-.qt-card > .divide-y > *:has([aria-expanded="true"]) {
+/* A row with an open menu sits above the rows after it. */
+.qt-rows > *:focus-within,
+.qt-rows > *:has([aria-expanded="true"]) {
   z-index: 20;
 }
-.qt-card > .divide-y > *:hover {
-  background: color-mix(in srgb, var(--color-background) 80%, #ffffff 20%);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .qt-card > .divide-y > * {
-    background: color-mix(in srgb, var(--color-background) 90%, #ffffff 10%);
-  }
-}
-:root[data-theme="dark"] .qt-card > .divide-y > * {
-  background: color-mix(in srgb, var(--color-background) 90%, #ffffff 10%);
-}
 
-/* Hero: the living mercury drop and a short line about talking to it. */
+/* The Talk page's stage: the living drop alone, lit from below in the accent. */
 .qt-hero {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px 22px;
-  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  margin-bottom: 6px;
+  border-radius: 14px;
   background:
     radial-gradient(
-      80% 140% at 0% 50%,
-      color-mix(in srgb, var(--color-logo-primary) 16%, transparent),
+      60% 90% at 50% 120%,
+      color-mix(in srgb, var(--qt-accent) 22%, transparent),
       transparent 70%
     ),
-    color-mix(in srgb, var(--color-background) 86%, #ffffff 14%);
-  border: 0.5px solid color-mix(in srgb, var(--color-mid-gray) 20%, transparent);
-  box-shadow: 0 10px 30px rgba(10, 12, 24, 0.06);
+    color-mix(in srgb, var(--color-text) 3%, transparent);
 }
 .qt-hero-drop {
-  width: 96px;
-  height: 96px;
-  flex: none;
+  width: 110px;
+  height: 110px;
   cursor: pointer;
 }
-.qt-hero-text h1 {
-  margin: 0;
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: 0;
-  color: var(--color-text);
+
+/* Status bar: plain small text, no box. */
+.qt-statusbar > div {
+  padding: 6px 20px !important;
+  gap: 16px;
+  font-size: 11.5px;
 }
-.qt-hero-text p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-ink-2);
-  max-width: 46ch;
+/* Some rows are wrapped one level deeper; keep them on the same left edge. */
+.qt-rows .min-h-12 {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }

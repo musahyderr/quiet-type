@@ -15,6 +15,8 @@ import {
 import "./App.css";
 import "@fontsource-variable/manrope";
 import "@fontsource/instrument-serif";
+import "@fontsource/instrument-serif/400-italic.css";
+import PageHeader from "./components/qt/PageHeader";
 import "./styles/qt.css"; // Quiet Type: mercury styling
 import SecureInputWarning from "./components/SecureInputWarning";
 import Footer from "./components/footer";
@@ -323,12 +325,13 @@ function App() {
       <div
         dir={direction}
         className="h-screen flex flex-col select-none cursor-default"
+        data-section={currentSection}
       >
         <ErrorBoundary context="What's New">
           <WhatsNewGate />
         </ErrorBoundary>
         {/* Main content area that takes remaining space (Quiet Type: tab bar on top) */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-row overflow-hidden">
           <Sidebar
             activeSection={currentSection}
             onSectionChange={setCurrentSection}
@@ -338,9 +341,10 @@ function App() {
             <div ref={settingsScrollRef} className="flex-1 overflow-y-auto">
               {/* Models fills the window: its table scrolls, not the page. */}
               <div
-                className={`flex flex-col items-center p-4 gap-4 ${currentSection === "models" ? "h-full" : ""}`}
+                className={`qt-page flex flex-col ${currentSection === "models" ? "h-full" : ""}`}
               >
                 <SecureInputWarning />
+                <PageHeader section={currentSection} />
                 {renderSettingsContent(
                   currentSection,
                   setOnboardingPreview,

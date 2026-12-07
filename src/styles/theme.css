@@ -11,12 +11,12 @@
      in App.css reference these, so a hex value lives in exactly one place. */
   /* Mercury: cool silver-graphite with an iridescent blue-violet accent. */
   --light-color-text: #13151b;
-  --light-color-background: #f2f3f6;
+  --light-color-background: #f4f2ec;
   --light-color-logo-primary: #7d86e3;
   --light-color-logo-stroke: #2a2f45;
 
   --dark-color-text: #eceef3;
-  --dark-color-background: #1b1c20;
+  --dark-color-background: #0f1014;
   --dark-color-logo-primary: #9aa3f2;
 
   /* Status colors. Each has a -wash tint below. */

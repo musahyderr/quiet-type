@@ -19,7 +19,8 @@
     "postProcessing": "การปรับแต่งข้อความ",
     "history": "ประวัติ",
     "debug": "ดีบัก",
-    "about": "เกี่ยวกับ"
+    "about": "เกี่ยวกับ",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "ไม่รองรับอย่างเป็นทางการ",
@@ -1025,5 +1026,31 @@
     "learnMore": "วิธีแก้ไข",
     "recorderBlocked": "ไม่สามารถเปลี่ยนปุ่มลัดได้ในขณะนี้ — Secure Input ของ macOS กำลังบล็อกการกดปุ่มอยู่ โปรดแก้ไขคำเตือน Secure Input ก่อน",
     "dismiss": "ปิด"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

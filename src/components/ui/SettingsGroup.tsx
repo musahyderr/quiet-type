@@ -14,15 +14,15 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   return (
     <div className="space-y-2">
       {title && (
-        <div className="px-4">
+        <div>
           <h2 className="qt-group-title">{title}</h2>
           {description && (
             <p className="text-xs text-ink-3 mt-1">{description}</p>
           )}
         </div>
       )}
-      <div className="qt-card bg-background border border-line rounded-xl overflow-visible">
-        <div className="divide-y divide-line">{children}</div>
+      <div className="qt-card">
+        <div className="qt-rows">{children}</div>
       </div>
     </div>
   );

@@ -17,7 +17,6 @@ import { PreferredLanguages } from "../PreferredLanguages";
 import { ChineseScriptSetting } from "../ChineseScript";
 import { isChinese } from "@/lib/utils/languageSuggestions";
 import QtHero from "@/components/qt/QtHero";
-import QtGlance from "@/components/qt/QtGlance";
 
 export const GeneralSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -30,7 +29,6 @@ export const GeneralSettings: React.FC = () => {
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
       <QtHero />
-      <QtGlance />
       <SettingsGroup title={t("settings.general.title")}>
         <ShortcutInput shortcutId="transcribe" grouped={true} />
         <ShortcutActivationSetting descriptionMode="tooltip" grouped={true} />
@@ -46,8 +44,7 @@ export const GeneralSettings: React.FC = () => {
       <ModelSettingsCard />
       <SettingsGroup title={t("settings.sound.title")}>
         <MicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        {/* Quiet Type: an opt-in choice, off by default, explained in plain words. */}
-        <AlwaysOnMicrophone descriptionMode="inline" grouped={true} />
+        <AlwaysOnMicrophone descriptionMode="tooltip" grouped={true} />
         <ChannelSelector descriptionMode="tooltip" grouped={true} />
         <MuteWhileRecording descriptionMode="tooltip" grouped={true} />
         <AudioFeedback descriptionMode="tooltip" grouped={true} />

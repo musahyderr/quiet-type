@@ -19,7 +19,8 @@
     "postProcessing": "Հետմշակում",
     "history": "Պատմություն",
     "debug": "Վրիպազերծում",
-    "about": "Ծրագրի մասին"
+    "about": "Ծրագրի մասին",
+    "contribute": "Contribute"
   },
   "onboarding": {
     "customModelDescription": "Պաշտոնապես չի աջակցվում",
@@ -1025,5 +1026,31 @@
     "learnMore": "Ինչպես ուղղել",
     "recorderBlocked": "Այս պահին հնարավոր չէ գրանցել դյուրանցումներ — macOS-ի Secure Input-ն արգելափակում է ստեղների իրադարձությունները։ Նախ լուծեք Secure Input-ի խնդիրը։",
     "dismiss": "Փակել"
+  },
+  "pageHeads": {
+    "general": {
+      "lead": "Hold the key,",
+      "accent": "speak."
+    },
+    "history": {
+      "lead": "What you",
+      "accent": "said."
+    },
+    "models": {
+      "lead": "How it",
+      "accent": "listens."
+    },
+    "advanced": {
+      "lead": "The",
+      "accent": "fine print."
+    },
+    "postprocessing": {
+      "lead": "Polish",
+      "accent": "the words."
+    },
+    "about": {
+      "lead": "Quiet Type,",
+      "accent": "made in the open."
+    }
   }
 }

@@ -140,15 +140,6 @@ const QtHero: React.FC = () => {
         }}
         onPointerLeave={() => (pointer.current.over = false)}
       />
-      <div className="qt-hero-text">
-        {/* eslint-disable-next-line i18next/no-literal-string */}
-        <h1>Talk, and it types.</h1>
-        {/* eslint-disable-next-line i18next/no-literal-string */}
-        <p>
-          Hold your talk key and speak. Your words appear as you go, and they
-          land where your cursor is. Nothing leaves your computer.
-        </p>
-      </div>
     </div>
   );
 };

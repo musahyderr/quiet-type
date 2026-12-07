@@ -1,3 +1,4 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, Sparkles } from "lucide-react";
@@ -18,6 +19,8 @@ import {
   PostProcessingSettings,
   ModelsSettings,
 } from "./settings";
+
+const CONTRIBUTE_URL = "https://github.com/musahyderr/quiet-type#readme";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
@@ -98,30 +101,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
     .filter(([_, config]) => config.enabled(settings))
     .map(([id, config]) => ({ id: id as SidebarSection, ...config }));
 
-  // Quiet Type: a floating glass tab bar across the top instead of a side list.
+  // Quiet Type: a quiet left column. Numbered words, no icons; the open
+  // section gets its accent and a fading line. A small way to contribute sits
+  // at the bottom.
   return (
-    <nav className="qt-topbar" aria-label="Sections">
-      <HandyTextLogo width={118} className="qt-topbar-logo" />
-      <div className="qt-tabs" role="tablist">
-        {availableSections.map((section) => {
-          const Icon = section.icon;
+    <nav className="qt-rail" aria-label="Sections">
+      <HandyTextLogo width={112} className="qt-rail-logo" />
+      <ol className="qt-rail-list">
+        {availableSections.map((section, i) => {
           const isActive = activeSection === section.id;
           return (
-            <button
-              key={section.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`qt-tab ${isActive ? "qt-tab-active" : ""}`}
-              onClick={() => onSectionChange(section.id)}
-              title={t(section.labelKey)}
-            >
-              <Icon width={16} height={16} className="shrink-0" />
-              <span>{t(section.labelKey)}</span>
-            </button>
+            <li key={section.id}>
+              <button
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                className="qt-rail-item"
+                onClick={() => onSectionChange(section.id)}
+              >
+                <span className="qt-rail-num">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {t(section.labelKey)}
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
+      <button
+        type="button"
+        className="qt-contribute"
+        onClick={() => openUrl(CONTRIBUTE_URL).catch(console.error)}
+      >
+        <span aria-hidden="true">♥</span>
+        {t("sidebar.contribute")}
+      </button>
     </nav>
   );
 };
