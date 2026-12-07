@@ -108,7 +108,11 @@ signal-hook = "0.3"
 tauri-plugin-autostart = "2.5.1"
 tauri-plugin-global-shortcut = "2.3.1"
 tauri-plugin-single-instance = "2.3.2"
-tauri-plugin-updater = "=2.10.1"
+# Pinned: newer versions drag Tauri 2.11 -> 2.12, which breaks the WebView2 code.
+# Without the default "zip" feature: it only unpacks zipped (Windows) or tar-wrapped (Linux)
+# updates, and we publish the plain setup.exe and AppImage. That keeps out zip 4.x, which has
+# unfixed security advisories (RUSTSEC-2026-0367 and others). Mac .app.tar.gz support is built in.
+tauri-plugin-updater = { version = "=2.10.1", default-features = false, features = ["rustls-tls"] }
 
 [target.'cfg(windows)'.dependencies]
 # Used to reach ICoreWebView2Settings3 through the webview's controller
