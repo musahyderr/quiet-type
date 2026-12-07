@@ -331,6 +331,12 @@
     rgba(8, 14, 30, 0.2) 100%
   );
 }
+/* A soft halo in the scene's own colour around the open card. */
+[data-qt-scene] .scard {
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.32),
+    0 6px 30px -10px var(--qt-halo, transparent);
+}
 /* Over a scene, the living glow is lighter and blends in, so the scene
    reads through it instead of under a layer of speckle. */
 [data-qt-scene] .scard .qt-waves {

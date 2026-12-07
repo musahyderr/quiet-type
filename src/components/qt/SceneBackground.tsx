@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import { runScene, type SceneId } from "@/lib/qtScenes";
+import { runScene, type SceneId } from "@/lib/qtShaders";
 import { useQtTheme } from "@/lib/qtTheme";
 
 /**
  * The colour theme's living scene behind the whole settings window, under a
- * veil so text keeps its contrast. Slow (15 fps, 4 when the window isn't
+ * veil so text keeps its contrast. Slow (20 fps, 5 when the window isn't
  * focused, paused when hidden). "Original" paints nothing.
  */
 const SceneBackground: React.FC = () => {
@@ -20,10 +20,9 @@ const SceneBackground: React.FC = () => {
     const stop =
       scene && cv
         ? runScene(cv, scene, {
-            fps: 15,
-            idleFps: 4,
-            fieldScale: 4,
-            maxDpr: 1.5,
+            fps: 20,
+            idleFps: 5,
+            maxDpr: 1,
           })
         : undefined;
     return () => {

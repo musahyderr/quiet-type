@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingContainer } from "../ui/SettingContainer";
-import { paintSceneStill } from "@/lib/qtScenes";
+import { paintSceneStill } from "@/lib/qtShaders";
 import {
   QT_THEME_IDS,
   setQtTheme,

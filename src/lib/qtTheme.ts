@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SCENE_GLOWS } from "./qtShaderSources";
 
 // Quiet Type: the website's colour themes, as the six page accents of the
 // settings window. Stored in localStorage; applied as CSS variables on <html>
@@ -89,28 +90,8 @@ export const QT_PILL_PALETTES: Record<QtTheme, Rgb[]> = {
     [236, 186, 104],
     [92, 196, 176],
   ],
-  aero: [
-    [30, 144, 255],
-    [126, 211, 33],
-    [111, 208, 255],
-    [10, 95, 176],
-    [200, 245, 140],
-    [63, 240, 224],
-  ],
-  candy: [
-    [255, 158, 203],
-    [185, 167, 255],
-    [255, 210, 191],
-    [143, 240, 208],
-    [255, 79, 134],
-    [217, 164, 242],
-  ],
-  lagoon: [
-    [63, 208, 196],
-    [255, 111, 97],
-    [244, 227, 184],
-    [11, 110, 127],
-    [255, 163, 143],
-    [120, 230, 220],
-  ],
+  // The living scenes' own glow colours.
+  aero: SCENE_GLOWS.aero,
+  candy: SCENE_GLOWS.candy,
+  lagoon: SCENE_GLOWS.lagoon,
 };
