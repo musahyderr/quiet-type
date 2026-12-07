@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingContainer } from "../ui/SettingContainer";
+import { paintSceneStill } from "@/lib/qtScenes";
 import {
-  getQtTheme,
   QT_THEME_IDS,
-  QT_THEMES,
   setQtTheme,
+  useQtTheme,
   type QtTheme,
 } from "@/lib/qtTheme";
 
@@ -14,46 +14,59 @@ interface ColourThemeSelectorProps {
   grouped?: boolean;
 }
 
-/** The website's colour themes as small swatches; each sets the page accents. */
+/** A small picture of the theme's scene; Original shows the plain dark glass. */
+const ThemeCard: React.FC<{ id: QtTheme; picked: boolean; name: string }> = ({
+  id,
+  picked,
+  name,
+}) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (id !== "prism" && ref.current) paintSceneStill(ref.current, id);
+  }, [id]);
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={picked}
+      className="qt-theme-card"
+      data-theme-card={id}
+      onClick={() => setQtTheme(id)}
+    >
+      <span className="qt-theme-art">
+        {id !== "prism" && <canvas ref={ref} aria-hidden="true" />}
+      </span>
+      <span className="qt-theme-name">{name}</span>
+    </button>
+  );
+};
+
+/** The website's colour themes as picture cards; each changes the whole look. */
 export const ColourThemeSelector: React.FC<ColourThemeSelectorProps> =
   React.memo(({ descriptionMode = "tooltip", grouped = false }) => {
     const { t } = useTranslation();
-    const [current, setCurrent] = React.useState<QtTheme>(getQtTheme);
-
+    const current = useQtTheme();
     return (
       <SettingContainer
         title={t("colourTheme.title")}
         description={t("colourTheme.description")}
         descriptionMode={descriptionMode}
         grouped={grouped}
+        layout="stacked"
       >
         <div
-          className="qt-swatches"
+          className="qt-theme-cards"
           role="radiogroup"
           aria-label={t("colourTheme.title")}
         >
-          {QT_THEME_IDS.map((id) => {
-            const [a, b, c] = QT_THEMES[id];
-            const name = t(`colourTheme.options.${id}`);
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={current === id}
-                aria-label={name}
-                title={name}
-                className="qt-swatch"
-                style={{
-                  background: `conic-gradient(${a} 0 33%, ${b} 0 66%, ${c} 0)`,
-                }}
-                onClick={() => {
-                  setQtTheme(id);
-                  setCurrent(id);
-                }}
-              />
-            );
-          })}
+          {QT_THEME_IDS.map((id) => (
+            <ThemeCard
+              key={id}
+              id={id}
+              picked={current === id}
+              name={t(`colourTheme.options.${id}`)}
+            />
+          ))}
         </div>
       </SettingContainer>
     );

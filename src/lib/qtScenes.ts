@@ -1,12 +1,13 @@
-// Quiet Type: the website's five colour-theme scenes, grown into small living
-// places for the settings window and the recording pill. Each has one slow
-// story (a car driving to the sun, a sailboat crossing the lagoon, a balloon
-// rising) and quiet life around it. Everything moves at breathing pace.
+// Quiet Type: three colour-theme scenes for the settings window and the
+// recording pill: Cotton Candy, Blue Lagoon and Frutiger Aero. Each is built
+// from that style's own vocabulary (Shinkai-like pastel cloud banks, gouache
+// lagoon bands from above, the Windows 7 light swoosh with glass bubbles) and
+// moves at breathing pace.
 
 type Rgb = [number, number, number] | number[];
 type Ctx = CanvasRenderingContext2D;
 type Stop = [number, string];
-export type SceneId = "synth" | "aero" | "graphite" | "lagoon" | "candy";
+export type SceneId = "candy" | "lagoon" | "aero";
 export interface SceneState {
   buf?: HTMLCanvasElement;
   bctx?: CanvasRenderingContext2D;
@@ -17,7 +18,13 @@ export interface SceneState {
   /** Pixels per field cell; larger is cheaper. */
   fieldScale?: number;
 }
-type Painter = (g: Ctx, w: number, h: number, t: number, st: SceneState) => void;
+type Painter = (
+  g: Ctx,
+  w: number,
+  h: number,
+  t: number,
+  st: SceneState,
+) => void;
 
 const TAU = Math.PI * 2;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -36,7 +43,8 @@ const mix = (a: Rgb, b: Rgb, k: number): Rgb => [
   a[1] + (b[1] - a[1]) * k,
   a[2] + (b[2] - a[2]) * k,
 ];
-const rgba = (c: Rgb, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const rgba = (c: Rgb, a = 1) =>
+  `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
 // Smooth value noise and a few octaves of it.
 const perm = new Uint8Array(512);
@@ -76,12 +84,26 @@ const fbm = (x: number, y: number, o = 4) => {
   return s / (1 - Math.pow(0.5, o));
 };
 
-function lin(g: Ctx, x0: number, y0: number, x1: number, y1: number, stops: Stop[]) {
+function lin(
+  g: Ctx,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  stops: Stop[],
+) {
   const gr = g.createLinearGradient(x0, y0, x1, y1);
   for (const [o, c] of stops) gr.addColorStop(o, c);
   return gr;
 }
-function rad(g: Ctx, x: number, y: number, r0: number, r1: number, stops: Stop[]) {
+function rad(
+  g: Ctx,
+  x: number,
+  y: number,
+  r0: number,
+  r1: number,
+  stops: Stop[],
+) {
   const gr = g.createRadialGradient(x, y, r0, x, y, r1);
   for (const [o, c] of stops) gr.addColorStop(o, c);
   return gr;
@@ -111,7 +133,13 @@ function field(
   const W = Math.max(2, Math.ceil(w / scale)),
     H = Math.max(2, Math.ceil(h / scale));
   let fresh = false;
-  if (!st.buf || !st.bctx || !st.img || st.buf.width !== W || st.buf.height !== H) {
+  if (
+    !st.buf ||
+    !st.bctx ||
+    !st.img ||
+    st.buf.width !== W ||
+    st.buf.height !== H
+  ) {
     st.buf = document.createElement("canvas");
     st.buf.width = W;
     st.buf.height = H;
@@ -139,48 +167,14 @@ function field(
   g.drawImage(st.buf, 0, 0, w, h);
 }
 
-// A cloud: a cluster of circles filled with one gradient, light on top and a
-// tinted underside, plus a thin rim where the light catches it.
-function cloud(
+function sparkle(
   g: Ctx,
   x: number,
   y: number,
-  s: number,
-  top: string,
-  under: string,
-  rim: string | null,
+  r: number,
+  c: string,
+  a: number,
 ) {
-  const puffs = [
-    [0, 0, 0.5],
-    [0.42, -0.18, 0.42],
-    [0.85, 0.02, 0.36],
-    [-0.45, 0.06, 0.34],
-    [0.2, 0.12, 0.45],
-  ];
-  g.beginPath();
-  for (const [dx, dy, r] of puffs) {
-    g.moveTo(x + dx * s + r * s, y + dy * s);
-    g.arc(x + dx * s, y + dy * s, r * s, 0, TAU);
-  }
-  g.fillStyle = lin(g, 0, y - s * 0.6, 0, y + s * 0.5, [
-    [0, top],
-    [0.55, top],
-    [1, under],
-  ]);
-  g.fill();
-  if (rim) {
-    g.save();
-    g.clip();
-    g.fillStyle = lin(g, 0, y - s * 0.65, 0, y - s * 0.3, [
-      [0, rim],
-      [1, "rgba(255,255,255,0)"],
-    ]);
-    g.fillRect(x - s, y - s, s * 2.4, s);
-    g.restore();
-  }
-}
-
-function sparkle(g: Ctx, x: number, y: number, r: number, c: string, a: number) {
   if (a <= 0.01) return;
   g.save();
   g.translate(x, y);
@@ -190,7 +184,10 @@ function sparkle(g: Ctx, x: number, y: number, r: number, c: string, a: number) 
   for (let i = 0; i < 4; i++) {
     const an = (i * TAU) / 4;
     g.lineTo(Math.cos(an) * r, Math.sin(an) * r);
-    g.lineTo(Math.cos(an + TAU / 8) * r * 0.22, Math.sin(an + TAU / 8) * r * 0.22);
+    g.lineTo(
+      Math.cos(an + TAU / 8) * r * 0.22,
+      Math.sin(an + TAU / 8) * r * 0.22,
+    );
   }
   g.closePath();
   g.fill();
@@ -201,644 +198,405 @@ function sparkle(g: Ctx, x: number, y: number, r: number, c: string, a: number) 
 const breath = (t: number, period: number, phase = 0) =>
   0.5 + 0.5 * Math.sin((t / period) * TAU + phase);
 
+/** A soft-edged cloud bank: overlapping blobs on a flat base, lit from the
+ *  top, a lilac underside, and a crisp peach rim on the side facing the sun. */
+function cloudBank(
+  g: Ctx,
+  x0: number,
+  base: number,
+  width: number,
+  size: number,
+  seed: number,
+  lit: string,
+  shade: string,
+  rim: string,
+  rimSide: number,
+) {
+  const n = Math.max(4, Math.round(width / (size * 0.55)));
+  const path = new Path2D();
+  let top = base;
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1),
+      bump = Math.sin(k * Math.PI);
+    const r = size * (0.35 + 0.65 * bump) * (0.7 + 0.5 * hash(i, seed));
+    const cx = x0 + k * width + (hash(i, seed + 1) - 0.5) * size * 0.3,
+      cy = base - r * (0.45 + 0.35 * hash(i, seed + 2));
+    path.moveTo(cx + r, cy);
+    path.arc(cx, cy, r, 0, TAU);
+    top = Math.min(top, cy - r);
+  }
+  g.save();
+  g.beginPath();
+  g.rect(x0 - size * 2, top - 2, width + size * 4, base - top + 2);
+  g.clip();
+  g.fillStyle = lin(g, 0, top, 0, base, [
+    [0, lit],
+    [0.5, lit],
+    [1, shade],
+  ]);
+  g.fill(path);
+  // Rim light: the same blobs nudged towards the sun, seen only at the edge.
+  g.clip(path);
+  g.globalCompositeOperation = "source-atop";
+  g.translate(rimSide * size * 0.08, size * 0.06);
+  g.fillStyle = rim;
+  g.globalAlpha = 0.55;
+  g.fill(path);
+  g.restore();
+  // Restore the body over the nudged copy so only a thin rim stays.
+  g.save();
+  g.beginPath();
+  g.rect(x0 - size * 2, top - 2, width + size * 4, base - top + 2);
+  g.clip();
+  g.translate(rimSide * size * 0.035, size * 0.03);
+  g.fillStyle = lin(g, 0, top, 0, base, [
+    [0, lit],
+    [0.5, lit],
+    [1, shade],
+  ]);
+  g.fill(path);
+  g.restore();
+}
+
+/** A glass bubble: clear body, bright rim, a crescent highlight top left and
+ *  a cyan-green refraction on the far edge. */
+function bubble(g: Ctx, x: number, y: number, R: number, a: number) {
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = rad(g, x, y, R * 0.2, R, [
+    [0, "rgba(255,255,255,0.02)"],
+    [0.75, "rgba(190,240,255,0.10)"],
+    [1, "rgba(255,255,255,0.45)"],
+  ]);
+  g.beginPath();
+  g.arc(x, y, R, 0, TAU);
+  g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.7)";
+  g.lineWidth = Math.max(0.8, R * 0.04);
+  g.stroke();
+  g.strokeStyle = "rgba(255,255,255,0.9)";
+  g.lineWidth = Math.max(1, R * 0.12);
+  g.lineCap = "round";
+  g.beginPath();
+  g.arc(x, y, R * 0.72, Math.PI * 1.05, Math.PI * 1.45);
+  g.stroke();
+  g.strokeStyle = "rgba(140,255,200,0.45)";
+  g.lineWidth = Math.max(0.8, R * 0.07);
+  g.beginPath();
+  g.arc(x, y, R * 0.8, Math.PI * 0.1, Math.PI * 0.45);
+  g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.95)";
+  g.beginPath();
+  g.arc(x + R * 0.35, y + R * 0.42, Math.max(0.8, R * 0.06), 0, TAU);
+  g.fill();
+  g.restore();
+}
+
 export const SCENES: Record<SceneId, Painter> = {
-  // Synthwave: dusk over a city at the edge of a grid plain. The striped sun
-  // sinks behind two ridges, windows come on one by one, a lone car drives
-  // the long road towards the sun, and now and then a star falls.
-  synth(g, w, h, t, st) {
-    const H = h * 0.62,
-      cx = w / 2;
-    g.fillStyle = lin(g, 0, 0, 0, H, [
-      [0, "#0d0418"],
-      [0.38, "#260a3d"],
-      [0.72, "#5e1866"],
-      [1, "#d0346d"],
-    ]);
-    g.fillRect(0, 0, w, H);
-    // Stars, each breathing on its own slow clock.
-    for (let i = 0; i < 90; i++) {
-      const x = hash(i, 3) * w,
-        y = hash(i, 9) * H * 0.55;
-      const a = (0.15 + 0.55 * hash(i, 5)) * (0.55 + 0.45 * breath(t, 5 + hash(i, 7) * 9, i));
-      g.fillStyle = `rgba(255,224,255,${a})`;
-      const s = hash(i, 13) > 0.92 ? 2 : 1;
-      g.fillRect(x, y, s, s);
-    }
-    // A falling star about every 17 seconds, gone in under a second.
-    const fall = frac(t / 17);
-    if (fall < 0.05) {
-      const k = fall / 0.05,
-        n = Math.floor(t / 17);
-      const x0 = w * (0.15 + 0.6 * hash(n, 21)),
-        y0 = H * (0.08 + 0.2 * hash(n, 23));
-      const x = x0 + k * w * 0.18,
-        y = y0 + k * H * 0.12;
-      g.strokeStyle = lin(g, x - w * 0.06, y - H * 0.04, x, y, [
-        [0, "rgba(255,230,255,0)"],
-        [1, `rgba(255,240,255,${0.9 * (1 - k)})`],
-      ]);
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.moveTo(x - w * 0.06, y - H * 0.04);
-      g.lineTo(x, y);
-      g.stroke();
-    }
-    // Haze in the low sky, drifting.
-    for (let i = 0; i < 3; i++) {
-      const y = H * (0.5 + i * 0.12),
-        off = Math.sin(t * 0.05 + i * 2) * w * 0.05;
-      g.fillStyle = lin(g, 0, y - 10, 0, y + 10, [
-        [0, "rgba(255,120,180,0)"],
-        [0.5, `rgba(255,140,190,${0.06 + i * 0.02})`],
-        [1, "rgba(255,120,180,0)"],
-      ]);
-      g.fillRect(off - w * 0.1, y - 10, w * 1.2, 20);
-    }
-    // The sun, its bands sliding down very slowly.
-    const cy = H - h * 0.1,
-      r = Math.min(w * 0.2, h * 0.28);
-    glow(g, cx, cy, r * 2.4, [255, 70, 130], 0.35 + 0.08 * breath(t, 9));
-    const L = st.layer || (st.layer = document.createElement("canvas")),
-      l = L.getContext("2d");
-    if (!l) return;
-    if (L.width !== Math.ceil(w) || L.height !== Math.ceil(h)) {
-      L.width = Math.ceil(w);
-      L.height = Math.ceil(h);
-    }
-    l.clearRect(0, 0, w, h);
-    l.fillStyle = lin(l, 0, cy - r, 0, cy + r, [
-      [0, "#ffe29a"],
-      [0.45, "#ffb347"],
-      [1, "#ff3f7f"],
-    ]);
-    l.beginPath();
-    l.arc(cx, cy, r, 0, TAU);
-    l.fill();
-    l.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 7; i++) {
-      const k = frac(i / 7 + t * 0.025),
-        y = cy - r * 0.1 + k * r * 1.1;
-      l.fillRect(0, y, w, 1 + k * r * 0.15);
-    }
-    l.globalCompositeOperation = "source-over";
-    g.drawImage(L, 0, 0, w, h);
-    // Far ridge, then the city on the horizon, then the near ridge.
-    const ridge = (amp: number, f: number, ph: number, col: string, rim: string) => {
-      g.beginPath();
-      g.moveTo(0, H);
-      for (let x = 0; x <= w; x += 3)
-        g.lineTo(
-          x,
-          H - amp * Math.abs(Math.sin((x / w) * f + ph)) - amp * 0.3 * noise(x * 0.05, ph),
-        );
-      g.lineTo(w, H);
-      g.closePath();
-      g.fillStyle = col;
-      g.fill();
-      g.strokeStyle = rim;
-      g.lineWidth = 1;
-      g.stroke();
-    };
-    ridge(h * 0.1, 3.2, 1.4, "#3a1458", "rgba(255,120,190,.3)");
-    let bx = 0,
-      bi = 0;
-    while (bx < w) {
-      const bw = 8 + hash(bi, 31) * 22,
-        bh = h * (0.015 + hash(bi, 37) * hash(bi, 41) * 0.08);
-      const near = Math.abs(bx + bw / 2 - cx) < r * 0.9;
-      const top = H - (near ? bh * 0.35 : bh);
-      g.fillStyle = "#1a0829";
-      g.fillRect(bx, top, bw - 1, H - top);
-      // Windows: each comes on and off on its own slow schedule.
-      for (let wy = top + 3; wy < H - 2; wy += 4)
-        for (let wx = bx + 2; wx < bx + bw - 3; wx += 4) {
-          const id = (wx | 0) * 7 + (wy | 0);
-          if (noise(id * 0.37, t / 23) > 0.62)
-            g.fillStyle = hash(id & 255, 3) > 0.5 ? "rgba(255,206,140,.75)" : "rgba(140,240,255,.55)";
-          else continue;
-          g.fillRect(wx, wy, 1.5, 1.5);
-        }
-      bx += bw;
-      bi++;
-    }
-    ridge(h * 0.05, 5.1, 0.3, "#1c0930", "rgba(255,150,200,.45)");
-    // The plain: floor, the sun's reflection, the grid rolling towards you.
-    g.fillStyle = lin(g, 0, H, 0, h, [
-      [0, "#2a0a3e"],
-      [1, "#090312"],
-    ]);
-    g.fillRect(0, H, w, h - H);
-    for (let i = 0; i < 14; i++) {
-      const y = H + 3 + i * i * ((h - H) / 220),
-        ww = r * (1.2 - i * 0.06) * (0.85 + 0.15 * Math.sin(t * 0.6 + i));
-      g.fillStyle = `rgba(255,${150 - i * 6},${120 + i * 4},${0.28 - i * 0.018})`;
-      g.fillRect(cx - ww / 2, y, ww, 1.4);
-    }
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 10; i++) {
-      const z = frac(i / 10 + t * 0.06),
-        y = H + (h - H) * z * z;
-      g.strokeStyle = `rgba(255,63,127,${0.1 + z * 0.5})`;
-      g.lineWidth = 0.5 + z;
-      g.beginPath();
-      g.moveTo(0, y);
-      g.lineTo(w, y);
-      g.stroke();
-    }
-    for (let i = -10; i <= 10; i++) {
-      g.strokeStyle = "rgba(255,63,127,.35)";
-      g.lineWidth = 0.7;
-      g.beginPath();
-      g.moveTo(cx + i * 3, H);
-      g.lineTo(cx + i * w * 0.16, h);
-      g.stroke();
-    }
-    g.restore();
-    // The car: two red tail-lights driving away down the road, a 26 second
-    // trip from your feet to the horizon, then it starts again.
-    const trip = frac(t / 26),
-      z = 1 - trip,
-      cyCar = H + (h - H) * z * z,
-      spread = 2 + z * w * 0.03;
-    const fade = smooth(0, 0.08, trip) * (1 - smooth(0.85, 1, trip));
-    glow(g, cx, cyCar, spread * 4, [255, 40, 80], 0.35 * fade);
-    g.fillStyle = `rgba(255,70,90,${fade})`;
-    g.fillRect(cx - spread, cyCar - 1, 1.5 + z * 2, 1.5 + z * 1.5);
-    g.fillRect(cx + spread - 1.5 - z * 2, cyCar - 1, 1.5 + z * 2, 1.5 + z * 1.5);
-    // The horizon line.
-    g.fillStyle = lin(g, 0, H - 6, 0, H + 6, [
-      [0, "rgba(255,90,150,0)"],
-      [0.5, "rgba(255,120,170,.45)"],
-      [1, "rgba(255,90,150,0)"],
-    ]);
-    g.fillRect(0, H - 6, w, 12);
-    g.fillStyle = "rgba(46,230,214,.8)";
-    g.fillRect(0, H - 0.5, w, 1);
-  },
-
-  // Frutiger Aero: a bright, open morning. Sun rays turning slowly, clouds in
-  // two layers drifting at different speeds, birds gliding over glossy green
-  // hills, grass leaning in the breeze and soap bubbles rising.
+  // Frutiger Aero, after the Windows 7 and Vista wallpapers: a clean sky, one
+  // luminous swoosh of light sweeping up from the lower left, a glossy green
+  // hill, glass bubbles gathered in the lower right and soft bokeh above.
+  // The middle stays open for the settings.
   aero(g, w, h, t) {
+    const unit = Math.min(w, h);
     g.fillStyle = lin(g, 0, 0, 0, h, [
-      [0, "#0a5fb0"],
-      [0.35, "#1e90ff"],
-      [0.6, "#6fd0ff"],
-      [0.75, "#d6f3ff"],
-      [1, "#d6f3ff"],
+      [0, "#0a6fd8"],
+      [0.45, "#3fb2f0"],
+      [0.78, "#9be3f5"],
+      [1, "#c9f1fa"],
     ]);
     g.fillRect(0, 0, w, h);
-    const sx = w * 0.82,
-      sy = h * 0.12;
-    // Rays, very faint, turning one degree every few seconds.
-    g.save();
-    g.translate(sx, sy);
-    g.rotate(t * 0.006);
-    for (let i = 0; i < 14; i++) {
-      g.rotate(TAU / 14);
-      g.fillStyle = lin(g, 0, 0, Math.max(w, h), 0, [
-        [0, "rgba(255,255,245,.12)"],
-        [1, "rgba(255,255,245,0)"],
-      ]);
+    glow(
+      g,
+      w * 0.86,
+      h * 0.1,
+      Math.max(w, h) * 0.55,
+      [255, 255, 245],
+      0.55 + 0.1 * breath(t, 12),
+    );
+    // Bokeh: soft hexagons high in the sky, each twinkling on its own clock.
+    for (let i = 0; i < 9; i++) {
+      const x = w * (0.1 + 0.85 * hash(i, 201)),
+        y = h * (0.05 + 0.3 * hash(i, 203)),
+        r = unit * (0.025 + 0.05 * hash(i, 205));
+      const a = 0.05 + 0.08 * breath(t, 7 + hash(i, 207) * 8, i);
+      g.fillStyle = `rgba(230,250,255,${a})`;
       g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(Math.max(w, h), -Math.max(w, h) * 0.06);
-      g.lineTo(Math.max(w, h), Math.max(w, h) * 0.06);
+      for (let k = 0; k < 6; k++) {
+        const an = (k * TAU) / 6 + 0.3;
+        g.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r);
+      }
       g.closePath();
       g.fill();
     }
-    g.restore();
-    glow(g, sx, sy, Math.max(w, h) * 0.5, [255, 255, 240], 0.7);
-    // A soft lens flare along the diagonal.
-    for (const [k, rr, a] of [
-      [0.35, 0.03, 0.18],
-      [0.55, 0.012, 0.25],
-      [0.8, 0.05, 0.1],
-    ]) {
-      const fx = sx + (w * 0.5 - sx) * k * 2,
-        fy = sy + (h * 0.5 - sy) * k * 2;
-      g.strokeStyle = `rgba(255,255,255,${a})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.arc(fx, fy, Math.max(w, h) * rr, 0, TAU);
-      g.stroke();
-    }
-    // Far clouds drift slowly; near clouds a little faster.
-    const lane = (y: number, s: number, speed: number, top: string, under: string, n: number, seed: number) => {
-      for (let i = 0; i < n; i++) {
-        const span = w + s * 3,
-          x = frac(hash(i, seed) + (t * speed) / span) * span - s * 1.5;
-        cloud(g, x, y + (hash(i, seed + 1) - 0.5) * h * 0.08, s * (0.7 + hash(i, seed + 2) * 0.5), top, under, null);
-      }
-    };
-    lane(h * 0.18, Math.min(w, h) * 0.16, 3, "#f4faff", "#c9e2f3", 3, 40);
-    // Birds: three gliding left to right, wings beating now and then.
-    for (let i = 0; i < 3; i++) {
-      const trip = frac(t / 48 + i * 0.13),
-        x = -w * 0.1 + trip * w * 1.2,
-        y = h * (0.28 + i * 0.035) + Math.sin(t * 0.4 + i) * h * 0.01;
-      const flap = Math.sin(t * 5 + i * 2) * (frac(t / 6 + i * 0.3) < 0.35 ? 1 : 0.15),
-        s = 4 + i * 1.2;
-      g.strokeStyle = "rgba(20,60,110,.55)";
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.moveTo(x - s, y - s * 0.3 - flap * s * 0.5);
-      g.quadraticCurveTo(x - s * 0.4, y - s * 0.2, x, y);
-      g.quadraticCurveTo(x + s * 0.4, y - s * 0.2, x + s, y - s * 0.3 - flap * s * 0.5);
-      g.stroke();
-    }
-    lane(h * 0.42, Math.min(w, h) * 0.13, 7, "#ffffff", "#b9dcf2", 2, 50);
-    // Hills: far and hazy, then the glossy front hill.
+    // The hill: low on the left, glossy, with a hard highlight along its top.
+    const hill = (x: number) =>
+      h * 0.86 - Math.sin(clamp(1 - x / (w * 0.75)) * Math.PI * 0.5) * h * 0.2;
     g.beginPath();
-    g.moveTo(0, h * 0.7);
-    for (let x = 0; x <= w; x += 3)
-      g.lineTo(x, h * 0.66 - Math.sin((x / w) * 2.4 + 0.4) * h * 0.05 - noise(x * 0.01, 3) * h * 0.02);
+    g.moveTo(0, hill(0));
+    for (let x = 0; x <= w; x += 4)
+      g.lineTo(x, hill(x) + noise(x * 0.008, 7) * h * 0.01);
     g.lineTo(w, h);
     g.lineTo(0, h);
     g.closePath();
-    g.fillStyle = lin(g, 0, h * 0.6, 0, h * 0.8, [
-      [0, "#7cc6a0"],
-      [1, "#4fa23a"],
-    ]);
-    g.fill();
-    const crest = (x: number) => h * 0.76 + Math.sin((x / w) * 3.1 + 2) * h * 0.04;
-    g.beginPath();
-    g.moveTo(0, crest(0));
-    for (let x = 0; x <= w; x += 3) g.lineTo(x, crest(x));
-    g.lineTo(w, h);
-    g.lineTo(0, h);
-    g.closePath();
-    g.fillStyle = lin(g, 0, h * 0.72, 0, h, [
-      [0, "#a6e866"],
-      [0.4, "#6cc93a"],
-      [1, "#2f8a2a"],
+    g.fillStyle = lin(g, 0, h * 0.62, 0, h, [
+      [0, "#a8e04a"],
+      [0.45, "#5dbb2f"],
+      [1, "#2f7f22"],
     ]);
     g.fill();
     g.save();
     g.clip();
-    g.fillStyle = rad(g, w * 0.35, h * 0.78, 2, w * 0.6, [
-      [0, "rgba(255,255,255,.5)"],
-      [0.25, "rgba(255,255,255,.1)"],
+    g.fillStyle = lin(g, 0, h * 0.62, 0, h * 0.82, [
+      [0, "rgba(255,255,255,0.45)"],
+      [0.35, "rgba(255,255,255,0.08)"],
       [1, "rgba(255,255,255,0)"],
     ]);
-    g.fillRect(0, h * 0.7, w, h * 0.3);
+    g.fillRect(0, h * 0.6, w * 0.85, h * 0.25);
     g.restore();
-    // Grass along the crest, leaning with a wave of wind passing through.
-    g.strokeStyle = "rgba(60,140,40,.7)";
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let x = 2; x < w; x += 5) {
-      const y = crest(x) + 1,
-        len = 4 + hash(x & 255, 9) * 6;
-      const lean = (Math.sin(x * 0.012 - t * 0.9) * 0.5 + 0.3) * len;
-      g.moveTo(x, y);
-      g.quadraticCurveTo(x + lean * 0.3, y - len * 0.6, x + lean, y - len);
-    }
-    g.stroke();
-    // Bubbles rising, each with a highlight and a little colour where the
-    // film is thin.
-    for (let i = 0; i < 7; i++) {
-      const sp = 0.025 + hash(i, 61) * 0.03,
-        ph = hash(i, 63),
-        R = Math.min(w, h) * (0.025 + hash(i, 65) * 0.06);
-      const y = h * (1.15 - frac(t * sp + ph) * 1.4),
-        x = w * hash(i, 67) + Math.sin(t * 0.5 + ph * 9) * w * 0.02;
-      g.fillStyle = rad(g, x, y, R * 0.5, R, [
-        [0, "rgba(160,230,255,0)"],
-        [0.82, "rgba(200,245,255,.16)"],
-        [1, "rgba(255,255,255,.7)"],
-      ]);
-      g.beginPath();
-      g.arc(x, y, R, 0, TAU);
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,.85)";
-      g.beginPath();
-      g.ellipse(x - R * 0.38, y - R * 0.4, R * 0.22, R * 0.13, -0.6, 0, TAU);
-      g.fill();
-      g.fillStyle = "rgba(255,190,240,.3)";
-      g.beginPath();
-      g.arc(x + R * 0.45, y + R * 0.45, R * 0.12, 0, TAU);
-      g.fill();
-    }
-  },
-
-  // Graphite: a quiet photo studio. A charcoal backdrop, one beam of light
-  // from the top left with dust turning slowly in it, a matte sphere on a
-  // satin floor, and a cool blue rim light that breathes.
-  graphite(g, w, h, t) {
-    g.fillStyle = lin(g, 0, 0, 0, h, [
-      [0, "#3b4049"],
-      [0.55, "#23272e"],
-      [1, "#121418"],
-    ]);
-    g.fillRect(0, 0, w, h);
-    glow(g, w * 0.2, h * 0.02, Math.max(w, h) * 0.9, [222, 230, 244], 0.14);
-    const sweep = (frac(t / 40) * 1.6 - 0.3) * w;
-    g.fillStyle = lin(g, sweep - w * 0.3, 0, sweep + w * 0.3, 0, [
-      [0, "rgba(255,255,255,0)"],
-      [0.5, "rgba(230,236,248,.045)"],
-      [1, "rgba(255,255,255,0)"],
-    ]);
-    g.fillRect(0, 0, w, h);
-    const fy = h * 0.8,
-      r = Math.min(w * 0.13, h * 0.2),
-      cx = w * 0.62,
-      cy = fy - r * 0.92;
-    // The beam: from a light off the top left down to the sphere.
-    const lx = -w * 0.05,
-      ly = -h * 0.1;
+    // The swoosh: four ribbons of light, added together, breathing slowly.
     g.save();
     g.globalCompositeOperation = "lighter";
-    g.fillStyle = lin(g, lx, ly, cx, cy, [
-      [0, "rgba(220,228,245,.10)"],
-      [1, "rgba(220,228,245,.02)"],
-    ]);
-    g.beginPath();
-    g.moveTo(lx, ly);
-    g.lineTo(cx - r * 2.2, cy + r * 1.4);
-    g.lineTo(cx + r * 1.6, cy - r * 1.8);
-    g.closePath();
-    g.fill();
-    // Dust in the beam: each mote wanders on noise and only shows in the light.
-    for (let i = 0; i < 70; i++) {
-      const u = frac(hash(i, 71) + noise(i * 0.3, t * 0.03) * 0.3 - 0.15),
-        v = frac(hash(i, 73) + t * 0.004 * (0.5 + hash(i, 75)));
-      const x = lx + (cx - lx) * u + (v - 0.5) * r * 3 * u,
-        y = ly + (cy - ly) * u + (0.5 - v) * r * 3 * u;
-      const a = 0.25 + 0.45 * breath(t, 4 + hash(i, 77) * 6, i);
-      g.fillStyle = `rgba(235,240,250,${a * (0.3 + 0.7 * u)})`;
-      g.fillRect(x, y, hash(i, 79) > 0.85 ? 1.6 : 1, hash(i, 79) > 0.85 ? 1.6 : 1);
+    const ribbons: [string, number, number, number][] = [
+      ["124,242,255", 0.0, 0.11, 0.22],
+      ["182,255,138", 0.05, 0.07, 0.16],
+      ["255,255,255", 0.09, 0.05, 0.24],
+      ["124,242,255", 0.15, 0.09, 0.12],
+    ];
+    ribbons.forEach(([col, off, thick, alpha], i) => {
+      const sway = Math.sin(t * 0.07 + i * 1.3) * h * 0.03,
+        a = alpha * (0.75 + 0.25 * breath(t, 11, i));
+      const y0 = h * (1.02 - off),
+        y1 = h * (0.18 - off * 0.6);
+      const c1y = h * (0.95 - off) + sway,
+        c2y = h * (0.55 - off) - sway;
+      const th = h * thick;
+      g.beginPath();
+      g.moveTo(-w * 0.05, y0);
+      g.bezierCurveTo(w * 0.35, c1y, w * 0.6, c2y, w * 1.05, y1);
+      g.lineTo(w * 1.05, y1 + th * 0.4);
+      g.bezierCurveTo(
+        w * 0.6,
+        c2y + th,
+        w * 0.35,
+        c1y + th,
+        -w * 0.05,
+        y0 + th * 0.6,
+      );
+      g.closePath();
+      g.fillStyle = lin(g, 0, 0, w, 0, [
+        [0, `rgba(${col},0)`],
+        [0.35, `rgba(${col},${a})`],
+        [0.75, `rgba(${col},${a * 0.8})`],
+        [1, `rgba(${col},0)`],
+      ]);
+      g.fill();
+    });
+    g.restore();
+    // Glass bubbles, gathered in the lower right, rising with a slow sway.
+    for (let i = 0; i < 11; i++) {
+      const R = unit * (0.008 + 0.075 * Math.pow(hash(i, 211), 2)),
+        sp = 0.012 + 0.018 * hash(i, 213),
+        k = frac(t * sp + hash(i, 215));
+      const x =
+          w * (0.66 + 0.3 * hash(i, 217)) +
+          Math.sin(t * 0.35 + i) * unit * 0.02,
+        y = h * (1.1 - k * 0.75);
+      bubble(g, x, y, R, smooth(0, 0.1, k) * (1 - smooth(0.75, 1, k)));
     }
-    g.restore();
-    g.fillStyle = lin(g, 0, fy - h * 0.06, 0, h, [
-      [0, "rgba(38,41,48,0)"],
-      [0.25, "#23262c"],
-      [1, "#101215"],
-    ]);
-    g.fillRect(0, fy - h * 0.06, w, h - fy + h * 0.06);
-    g.save();
-    g.translate(cx, fy + 1);
-    g.scale(1, 0.18);
-    g.fillStyle = rad(g, 0, 0, 0, r * 1.5, [
-      [0, "rgba(0,0,0,.75)"],
-      [0.5, "rgba(0,0,0,.3)"],
-      [1, "rgba(0,0,0,0)"],
-    ]);
-    g.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
-    g.restore();
-    g.fillStyle = rad(g, cx, fy + r * 0.45, 0, r * 0.9, [
-      [0, "rgba(110,130,170,.10)"],
-      [1, "rgba(110,130,170,0)"],
-    ]);
-    g.fillRect(cx - r, fy, r * 2, r);
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, r, 0, TAU);
-    g.clip();
-    const sg = g.createRadialGradient(cx - r * 0.38, cy - r * 0.42, r * 0.04, cx, cy, r * 1.02);
-    sg.addColorStop(0, "#ffffff");
-    sg.addColorStop(0.2, "#d3d8e0");
-    sg.addColorStop(0.55, "#7d8592");
-    sg.addColorStop(0.85, "#3a3f48");
-    sg.addColorStop(1, "#262a31");
-    g.fillStyle = sg;
-    g.fillRect(cx - r, cy - r, r * 2, r * 2);
-    glow(g, cx + r * 1.05, cy + r * 0.35, r * 1.1, [96, 142, 255], 0.38 + 0.18 * breath(t, 8));
-    g.fillStyle = rad(g, cx, cy + r * 1.1, 0, r * 0.8, [
-      [0, "rgba(160,170,190,.25)"],
-      [1, "rgba(160,170,190,0)"],
-    ]);
-    g.fillRect(cx - r, cy, r * 2, r);
-    g.restore();
-    glow(g, cx - r * 0.42, cy - r * 0.48, r * 0.22, [255, 255, 255], 0.5);
   },
 
-  // Blue Lagoon: a coral lagoon from straight above, around a sandbar with one
-  // palm. Sunlight ripples on the floor, cloud shadows drift over the water,
-  // fish circle in the shallows and a small sailboat crosses, trailing a wake.
+  // Blue Lagoon, from above, in flat painted bands: a pale sandbar curving
+  // from upper left to lower right, shallows of mint and turquoise, deep blue
+  // at the edges. Broken surf lines breathe in and out, a fine net of light
+  // drifts in the shallows, and one small boat crosses.
   lagoon(g, w, h, t, st) {
-    const DEEP = hex("#022b3a"),
-      MID = hex("#0b6e7f"),
-      SHAL = hex("#3fd0c4"),
-      SAND = hex("#f4e3b8"),
-      WET = hex("#cdb27e"),
-      CORAL = hex("#ff6f61"),
-      CORAL2 = hex("#ffa38f");
+    const SAND = hex("#f6e9c8"),
+      WET = hex("#e2cf9f"),
+      SHAL = hex("#a8f0e0"),
+      TURQ = hex("#2ec4c0"),
+      TEAL = hex("#0e8fa8"),
+      DEEP = hex("#0b4f7a");
     const aspect = w / h;
-    field(st, g, w, h, t, 0.2, (u, v) => {
-      const dx = (u - 0.5) * aspect * 0.75,
-        dy = (v - 0.62) * 1.1,
-        a = Math.atan2(dy, dx);
-      const d = Math.hypot(dx, dy) * (1 + 0.14 * Math.sin(a * 3 + 1) + 0.07 * fbm(u * 3, v * 3, 2));
-      if (d < 0.07) {
-        const k = smooth(0.055, 0.07, d);
-        return mix(mix(SAND, [255, 248, 228], clamp((0.07 - d) * 6)), WET, k);
-      }
-      const surf = Math.max(0, Math.sin((d - 0.07) * 110 - t * 1.4)) * smooth(0.12, 0.07, d);
-      const depth = smooth(0.08, 0.7, d + 0.06 * fbm(u * 4 + 9, v * 4, 3));
-      let c = depth < 0.5 ? mix(SHAL, MID, depth * 2) : mix(MID, DEEP, (depth - 0.5) * 2);
-      const reef = fbm(u * 7 + 3, v * 7 + 1, 3);
-      if (depth > 0.08 && depth < 0.7 && reef > 0.55)
-        c = mix(c, mix(CORAL, CORAL2, smooth(0.62, 0.78, reef)), (1 - depth) * smooth(0.55, 0.62, reef));
-      const wx = u * 14 + fbm(u * 3 + t * 0.06, v * 3, 2) * 3,
-        wy = v * 14 + fbm(u * 3, v * 3 - t * 0.05, 2) * 3;
-      const k = Math.sin(wx + t * 0.45) + Math.sin(wy - t * 0.35),
-        caustic = Math.exp(-k * k * 4) * (1 - depth) * 0.5;
-      c = mix(c, [235, 255, 248], caustic + surf * 0.8);
-      // Cloud shadows passing slowly over the water.
-      const shade = smooth(0.55, 0.7, fbm(u * 1.6 - t * 0.012, v * 1.6 + 4, 3));
-      c = mix(c, [2, 30, 45], shade * 0.28);
-      return mix(c, [255, 250, 235], (1 - u) * (1 - v) * 0.1);
+    // Distance from a curved sandbar spine (a gentle S from upper left to lower right).
+    const bar = (u: number, v: number) => {
+      const x = u * aspect,
+        sx =
+          (0.15 + 0.7 * v) * aspect + Math.sin(v * 3.2 + 0.6) * 0.08 * aspect;
+      return (x - sx) / Math.max(1, aspect * 0.9);
+    };
+    const surf = Math.sin((t / 9) * TAU) * 0.004;
+    field(st, g, w, h, t, 0.15, (u, v) => {
+      const wob = (fbm(u * 5, v * 5, 3) - 0.5) * 0.03;
+      const d = Math.abs(bar(u, v)) + wob,
+        width = 0.035 + 0.025 * Math.sin(v * 5 + 1);
+      if (d < width) return mix(SAND, WET, smooth(width * 0.6, width, d));
+      const e = d - width;
+      // Water bands, soft but few, like gouache.
+      let c: Rgb;
+      if (e < 0.05) c = mix(SHAL, TURQ, smooth(0.01, 0.05, e));
+      else if (e < 0.16) c = mix(TURQ, TEAL, smooth(0.07, 0.16, e));
+      else c = mix(TEAL, DEEP, smooth(0.18, 0.45, e));
+      // A net of light in the shallows only.
+      const n = noise(u * 22 + t * 0.12, v * 22 - t * 0.08),
+        net = Math.pow(1 - Math.abs(n * 2 - 1), 10);
+      c = mix(c, [240, 255, 250], net * 0.12 * (1 - smooth(0.02, 0.14, e)));
+      // Two broken surf lines that come and go.
+      const f1 = Math.abs(e - (0.012 + surf)),
+        f2 = Math.abs(e - (0.03 + surf * 1.6));
+      const broken = smooth(0.42, 0.55, noise(u * 30, v * 30 + t * 0.05));
+      c = mix(c, [255, 255, 255], (1 - smooth(0, 0.0035, f1)) * broken * 0.85);
+      c = mix(c, [255, 255, 255], (1 - smooth(0, 0.003, f2)) * broken * 0.35);
+      return c;
     });
-    const ix = w * 0.5,
-      iy = h * 0.62,
-      unit = Math.min(w, h);
-    // Fish: small shadows swimming slow loops in the shallows.
-    for (let i = 0; i < 6; i++) {
-      const rr = unit * (0.13 + hash(i, 81) * 0.12),
-        sp = (0.05 + hash(i, 83) * 0.04) * (i % 2 ? 1 : -1),
-        an = t * sp + hash(i, 85) * TAU;
-      const x = ix + Math.cos(an) * rr * aspect * 0.9,
-        y = iy + Math.sin(an) * rr * 0.75;
-      const dir = an + (sp > 0 ? Math.PI / 2 : -Math.PI / 2),
-        s = unit * 0.007 * (0.8 + hash(i, 87) * 0.6);
-      g.save();
-      g.translate(x, y);
-      g.rotate(dir);
-      g.fillStyle = "rgba(0,40,52,.35)";
+    const unit = Math.min(w, h);
+    // The palm, on the widest part of the bar, swaying.
+    const px = w * (0.15 + 0.7 * 0.42) + Math.sin(0.42 * 3.2 + 0.6) * 0.08 * w,
+      py = h * 0.42,
+      r = unit * 0.02;
+    g.fillStyle = "rgba(20,70,80,.22)";
+    g.beginPath();
+    g.ellipse(px + r * 1.2, py + r * 1.1, r * 2.4, r * 1.1, 0.6, 0, TAU);
+    g.fill();
+    for (let i = 0; i < 8; i++) {
+      const an = (i * TAU) / 8 + Math.sin(t * 0.45 + i) * 0.06;
+      g.strokeStyle = i % 2 ? "#3f8f55" : "#2c7445";
+      g.lineWidth = r * 0.5;
+      g.lineCap = "round";
       g.beginPath();
-      g.ellipse(0, 0, s * 2.2, s * 0.8, 0, 0, TAU);
-      g.fill();
-      const wag = Math.sin(t * 6 + i) * s * 0.5;
-      g.beginPath();
-      g.moveTo(-s * 1.9, 0);
-      g.lineTo(-s * 3, -s * 0.8 + wag);
-      g.lineTo(-s * 3, s * 0.8 + wag);
-      g.closePath();
-      g.fill();
-      g.restore();
-    }
-    // The sailboat: crosses the lagoon in a wide arc every 70 seconds.
-    const trip = frac(t / 70),
-      bx = -w * 0.08 + trip * w * 1.16,
-      by = h * (0.24 + 0.06 * Math.sin(trip * Math.PI)),
-      bs = unit * 0.012;
-    for (let k = 1; k <= 10; k++) {
-      const a = 0.22 * (1 - k / 11);
-      g.strokeStyle = `rgba(240,255,250,${a})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(bx - k * bs * 1.6, by - k * bs * 0.55);
-      g.lineTo(bx - k * bs * 1.6 - bs * 0.8, by);
-      g.lineTo(bx - k * bs * 1.6, by + k * bs * 0.55);
+      g.moveTo(px, py);
+      g.quadraticCurveTo(
+        px + Math.cos(an) * r * 1.2,
+        py + Math.sin(an) * r * 1.2 - r * 0.2,
+        px + Math.cos(an) * r * 2,
+        py + Math.sin(an) * r * 2 + r * 0.25,
+      );
       g.stroke();
     }
-    g.fillStyle = "rgba(0,40,40,.25)";
+    g.fillStyle = "#9a6a3a";
     g.beginPath();
-    g.ellipse(bx + bs * 0.4, by + bs * 0.5, bs * 1.6, bs * 0.6, 0, 0, TAU);
+    g.arc(px, py, r * 0.3, 0, TAU);
     g.fill();
-    g.fillStyle = "#fbf7ee";
-    g.beginPath();
-    g.ellipse(bx, by, bs * 1.5, bs * 0.5, 0, 0, TAU);
-    g.fill();
-    g.fillStyle = "#ffffff";
-    g.beginPath();
-    g.moveTo(bx - bs * 0.3, by);
-    g.lineTo(bx + bs * 0.9, by - bs * 0.2);
-    g.lineTo(bx - bs * 0.3, by - bs * 1.4 * (0.9 + 0.1 * Math.sin(t)));
-    g.closePath();
-    g.fill();
-    // Glints of sun on the water, coming and going.
-    for (let i = 0; i < 10; i++) {
-      const a = Math.max(0, Math.sin(t * 0.7 + i * 2.3)) * 0.6;
-      sparkle(g, w * hash(i, 91), h * hash(i, 93), 2 + hash(i, 95) * 2.5, "#f2fffb", a);
-    }
-    // The island's palm, swaying a little.
-    const r = unit * 0.018;
-    g.fillStyle = "rgba(0,40,40,.25)";
-    g.beginPath();
-    g.ellipse(ix + 4, iy + 4, r * 2.8, r * 1.2, 0.5, 0, TAU);
-    g.fill();
-    for (let i = 0; i < 7; i++) {
-      const an = (i * TAU) / 7 + Math.sin(t * 0.5 + i) * 0.07;
-      g.fillStyle = i % 2 ? "#2f8f4e" : "#1f6b3e";
+    // The boat: crosses the deep water on the right every 80 seconds.
+    const trip = frac(t / 80 + 0.3),
+      bx = w * (0.6 + 0.35 * trip),
+      by = -h * 0.05 + trip * h * 1.1,
+      bs = unit * 0.011,
+      dir = Math.atan2(h * 1.1, w * 0.35);
+    g.save();
+    g.translate(bx, by);
+    g.rotate(dir);
+    for (let k = 1; k <= 9; k++) {
+      g.strokeStyle = `rgba(240,255,252,${0.25 * (1 - k / 10)})`;
+      g.lineWidth = 1;
       g.beginPath();
-      g.ellipse(ix + Math.cos(an) * r * 1.3, iy + Math.sin(an) * r * 1.3, r * 1.5, r * 0.45, an, 0, TAU);
-      g.fill();
+      g.moveTo(-k * bs * 1.5, -k * bs * 0.5);
+      g.lineTo(-bs * 1.2 - k * bs * 1.5 + bs, 0);
+      g.lineTo(-k * bs * 1.5, k * bs * 0.5);
+      g.stroke();
     }
-    g.fillStyle = "#8a5a2b";
+    g.fillStyle = "rgba(10,50,60,.25)";
     g.beginPath();
-    g.arc(ix, iy, r * 0.45, 0, TAU);
+    g.ellipse(bs * 0.3, bs * 0.4, bs * 1.6, bs * 0.55, 0, 0, TAU);
     g.fill();
+    g.fillStyle = "#fffaf0";
+    g.beginPath();
+    g.ellipse(0, 0, bs * 1.5, bs * 0.5, 0, 0, TAU);
+    g.fill();
+    g.fillStyle = "#ff8f6b";
+    g.fillRect(-bs * 0.25, -bs * 0.15, bs * 0.5, bs * 0.3);
+    g.restore();
+    // Glints in the shallows, appearing and fading.
+    for (let i = 0; i < 8; i++) {
+      const a = Math.max(0, Math.sin(t * 0.6 + i * 2.1)) * 0.55;
+      const v = hash(i, 231),
+        x =
+          w * (0.15 + 0.7 * v) +
+          Math.sin(v * 3.2 + 0.6) * 0.08 * w +
+          (hash(i, 233) - 0.5) * unit * 0.18;
+      sparkle(g, x, h * v, 1.5 + hash(i, 235) * 2, "#f4fffc", a);
+    }
   },
 
-  // Cotton Candy: a lilac-to-peach morning. Clouds with violet undersides
-  // drifting in layers, a far hot-air balloon rising, a heart balloon bobbing
-  // close by, petals floating down and mint sparkles.
+  // Cotton Candy: a pastel evening sky. A low peach sun just right of centre,
+  // a big cloud bank across the bottom, a middle layer and pale streaks
+  // above, each drifting at its own speed. Lilac shadows, never grey, and a
+  // few stars coming out.
   candy(g, w, h, t) {
+    const unit = Math.min(w, h);
     g.fillStyle = lin(g, 0, 0, 0, h, [
-      [0, "#a99bff"],
-      [0.32, "#d9a4f2"],
-      [0.6, "#ff9ecb"],
-      [0.86, "#ffd2bf"],
-      [1, "#ffe6d6"],
+      [0, "#d9c2fb"],
+      [0.4, "#efcdf3"],
+      [0.7, "#ffd6e8"],
+      [1, "#ffe3cf"],
     ]);
     g.fillRect(0, 0, w, h);
-    const unit = Math.min(w, h);
-    glow(g, w * 0.3, h * 0.62, Math.max(w, h) * 0.6, [255, 244, 230], 0.7 + 0.1 * breath(t, 10));
-    g.fillStyle = "#fff4ea";
-    g.beginPath();
-    g.arc(w * 0.3, h * 0.62, unit * 0.08, 0, TAU);
-    g.fill();
-    const lane = (y: number, s: number, speed: number, top: string, under: string, rim: string, n: number, seed: number) => {
+    for (let i = 0; i < 26; i++) {
+      const a =
+        (0.25 + 0.5 * hash(i, 241)) * breath(t, 5 + hash(i, 243) * 7, i);
+      g.fillStyle = `rgba(255,255,255,${a * 0.8})`;
+      const x = w * hash(i, 245),
+        y = h * 0.35 * hash(i, 247);
+      g.fillRect(x, y, 1.2, 1.2);
+    }
+    const sx = w * 0.6,
+      sy = h * 0.68;
+    glow(
+      g,
+      sx,
+      sy,
+      Math.max(w, h) * 0.55,
+      [255, 214, 186],
+      0.55 + 0.12 * breath(t, 10),
+    );
+    glow(g, sx, sy, unit * 0.12, [255, 246, 236], 0.9);
+    // Pale streaks high up, barely moving.
+    for (let i = 0; i < 4; i++) {
+      const y = h * (0.12 + i * 0.07),
+        x = frac(hash(i, 251) + t * 0.002) * w * 1.4 - w * 0.2,
+        len = w * (0.25 + 0.2 * hash(i, 253));
+      g.fillStyle = lin(g, x, 0, x + len, 0, [
+        [0, "rgba(255,246,240,0)"],
+        [0.5, "rgba(255,246,240,0.35)"],
+        [1, "rgba(255,246,240,0)"],
+      ]);
+      g.beginPath();
+      g.ellipse(x + len / 2, y, len / 2, unit * 0.006, 0, 0, TAU);
+      g.fill();
+    }
+    // Three depths of cloud, drifting at different speeds.
+    const layer = (
+      base: number,
+      size: number,
+      speed: number,
+      n: number,
+      seed: number,
+      lit: string,
+      shade: string,
+      rimA: number,
+    ) => {
+      const bw = size * 4.5,
+        span = w + bw;
       for (let i = 0; i < n; i++) {
-        const span = w + s * 3,
-          x = frac(hash(i, seed) + (t * speed) / span) * span - s * 1.5;
-        cloud(g, x, y + Math.sin(i * 2.1) * h * 0.02, s, top, under, rim);
+        const x = frac(hash(i, seed) + (t * speed) / span) * span - bw;
+        const side = x + bw / 2 < sx ? 1 : -1;
+        cloudBank(
+          g,
+          x,
+          base + (hash(i, seed + 3) - 0.5) * size * 0.4,
+          bw * (0.7 + 0.5 * hash(i, seed + 5)),
+          size,
+          seed + i * 7,
+          lit,
+          shade,
+          `rgba(255,190,150,${rimA})`,
+          side,
+        );
       }
     };
-    lane(h * 0.2, unit * 0.1, 2, "#efd6f7", "#c6a6ea", "rgba(255,255,255,.4)", 3, 10);
-    // The far balloon: rising and drifting over about a minute and a half.
-    const rise = frac(t / 90),
-      hx = w * (0.62 + 0.15 * rise),
-      hy = h * (0.75 - rise * 0.75),
-      hs = unit * 0.035;
-    const show = smooth(0, 0.06, rise) * (1 - smooth(0.9, 1, rise));
-    g.save();
-    g.globalAlpha = 0.75 * show;
-    g.fillStyle = lin(g, hx - hs, 0, hx + hs, 0, [
-      [0, "#ff7aa8"],
-      [0.5, "#ffd27a"],
-      [1, "#9c87ff"],
-    ]);
-    g.beginPath();
-    g.ellipse(hx, hy, hs * 0.8, hs, 0, 0, TAU);
-    g.fill();
-    g.strokeStyle = "rgba(120,70,110,.6)";
-    g.lineWidth = 0.7;
-    g.beginPath();
-    g.moveTo(hx - hs * 0.45, hy + hs * 0.8);
-    g.lineTo(hx - hs * 0.18, hy + hs * 1.4);
-    g.moveTo(hx + hs * 0.45, hy + hs * 0.8);
-    g.lineTo(hx + hs * 0.18, hy + hs * 1.4);
-    g.stroke();
-    g.fillStyle = "#8a5a6b";
-    g.fillRect(hx - hs * 0.2, hy + hs * 1.4, hs * 0.4, hs * 0.3);
-    g.restore();
-    lane(h * 0.4, unit * 0.13, 4, "#f6d3f2", "#c8a0e6", "rgba(255,255,255,.5)", 3, 20);
-    // The heart balloon, bobbing on its string.
-    const by = h * (0.3 + 0.025 * Math.sin(t * 0.8)),
-      bx = w * 0.78 + Math.sin(t * 0.55) * 4,
-      s = unit * 0.07;
-    g.strokeStyle = "rgba(140,80,140,.55)";
-    g.lineWidth = 0.8;
-    g.beginPath();
-    g.moveTo(bx, by + s * 1.15);
-    g.bezierCurveTo(bx - 4, by + s * 1.8, bx + 5, by + s * 2.3, bx + Math.sin(t * 0.7) * 3, by + s * 3);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(bx, by + s * 1.1);
-    g.bezierCurveTo(bx - s * 1.3, by + s * 0.1, bx - s * 0.7, by - s * 0.9, bx, by - s * 0.3);
-    g.bezierCurveTo(bx + s * 0.7, by - s * 0.9, bx + s * 1.3, by + s * 0.1, bx, by + s * 1.1);
-    g.fillStyle = rad(g, bx - s * 0.35, by - s * 0.3, 0, s * 1.6, [
-      [0, "#ff9ab8"],
-      [0.5, "#ff4f86"],
-      [1, "#c2305f"],
-    ]);
-    g.fill();
-    g.fillStyle = "rgba(255,255,255,.8)";
-    g.beginPath();
-    g.ellipse(bx - s * 0.45, by - s * 0.25, s * 0.18, s * 0.1, -0.7, 0, TAU);
-    g.fill();
-    lane(h * 0.8, unit * 0.18, 6, "#ffe3f1", "#e2a8d8", "rgba(255,255,255,.7)", 2, 30);
-    // Petals: drifting down and across, turning as they fall.
-    for (let i = 0; i < 16; i++) {
-      const sp = 0.02 + hash(i, 101) * 0.02,
-        k = frac(t * sp + hash(i, 103));
-      const x = w * frac(hash(i, 105) + k * 0.25) + Math.sin(t * 0.6 + i) * 10,
-        y = -10 + k * (h + 20);
-      const ps = 2.5 + hash(i, 107) * 3,
-        turn = t * (0.6 + hash(i, 109)) + i;
-      g.save();
-      g.translate(x, y);
-      g.rotate(turn);
-      g.scale(1, 0.4 + 0.6 * Math.abs(Math.sin(turn * 0.7)));
-      g.fillStyle = i % 3 ? "rgba(255,214,232,.85)" : "rgba(255,255,255,.85)";
-      g.beginPath();
-      g.ellipse(0, 0, ps, ps * 0.6, 0, 0, TAU);
-      g.fill();
-      g.restore();
-    }
-    for (let i = 0; i < 7; i++)
-      sparkle(
-        g,
-        w * hash(i, 11),
-        h * (0.08 + hash(i, 13) * 0.5),
-        2 + hash(i, 17) * 3,
-        i % 3 ? "#ffffff" : "#8ff0d0",
-        0.25 + 0.6 * Math.max(0, Math.sin(t * 0.9 + i * 1.7)),
-      );
+    layer(h * 0.5, unit * 0.05, 1, 4, 300, "#f6e3f4", "#e2c9ea", 0.4);
+    layer(h * 0.72, unit * 0.09, 2, 3, 400, "#fff3f4", "#dcbbe6", 0.6);
+    layer(h * 1.02, unit * 0.17, 3.5, 3, 500, "#fff6f0", "#d9b8e8", 0.8);
   },
 };
 
@@ -876,7 +634,11 @@ export interface SceneRunOptions {
  * window is hidden and slows down while it isn't focused. With reduced motion
  * it paints one still frame (repainted on resize). Returns a stop function.
  */
-export function runScene(canvas: HTMLCanvasElement, scene: SceneId, opts: SceneRunOptions) {
+export function runScene(
+  canvas: HTMLCanvasElement,
+  scene: SceneId,
+  opts: SceneRunOptions,
+) {
   const st: SceneState = { fieldScale: opts.fieldScale };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let raf = 0,
@@ -889,7 +651,10 @@ export function runScene(canvas: HTMLCanvasElement, scene: SceneId, opts: SceneR
       h = canvas.clientHeight;
     if (!g || !w || !h) return;
     const dpr = Math.min(opts.maxDpr, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    if (
+      canvas.width !== Math.round(w * dpr) ||
+      canvas.height !== Math.round(h * dpr)
+    ) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     }
@@ -928,4 +693,17 @@ export function runScene(canvas: HTMLCanvasElement, scene: SceneId, opts: SceneR
     cancelAnimationFrame(raf);
     window.removeEventListener("resize", onResize);
   };
+}
+
+/** One still frame of `scene` in `canvas` (for the theme picker's cards). */
+export function paintSceneStill(canvas: HTMLCanvasElement, scene: SceneId) {
+  const g = canvas.getContext("2d");
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!g || !w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  SCENES[scene](g, w, h, 33, { fieldScale: 1 });
 }

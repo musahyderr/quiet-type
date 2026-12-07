@@ -5,13 +5,7 @@ import { useEffect, useState } from "react";
 // so qt.css picks them up per page. Pale website colours are deepened a little
 // so they still read on the light background.
 
-export type QtTheme =
-  | "prism"
-  | "synth"
-  | "aero"
-  | "graphite"
-  | "candy"
-  | "lagoon";
+export type QtTheme = "prism" | "candy" | "lagoon" | "aero";
 
 export const QT_THEME_KEY = "qt-colour-theme";
 const KEY = QT_THEME_KEY;
@@ -30,14 +24,13 @@ type Accents = readonly [string, string, string, string, string, string];
 
 export const QT_THEMES: Record<QtTheme, Accents> = {
   prism: ["#ec8070", "#8e68de", "#5cc4b0", "#d668a8", "#ecba68", "#4e70e2"],
-  synth: ["#ff3f7f", "#aa5cdc", "#20c8ba", "#ff6eaa", "#f0962a", "#ffb347"],
   aero: ["#1e90ff", "#0a5fb0", "#14beaf", "#60b414", "#3aa9e6", "#2f7fd8"],
-  graphite: ["#608eff", "#8494b0", "#84a8ff", "#6f7a8e", "#9aa6ba", "#4f78e6"],
   candy: ["#ff4f86", "#9c87ff", "#3fcfa4", "#f07ab8", "#f0a08a", "#c47fe8"],
   lagoon: ["#ff6f61", "#0b8a9f", "#3fd0c4", "#ff8f7a", "#d9b870", "#2aa8b8"],
 };
 
-export const QT_THEME_IDS = Object.keys(QT_THEMES) as QtTheme[];
+/** Picker order: the original look first. */
+export const QT_THEME_IDS: QtTheme[] = ["prism", "candy", "lagoon", "aero"];
 
 const isTheme = (v: string | null): v is QtTheme =>
   v !== null && Object.prototype.hasOwnProperty.call(QT_THEMES, v);
@@ -96,14 +89,6 @@ export const QT_PILL_PALETTES: Record<QtTheme, Rgb[]> = {
     [236, 186, 104],
     [92, 196, 176],
   ],
-  synth: [
-    [255, 63, 127],
-    [90, 27, 110],
-    [255, 179, 71],
-    [255, 110, 170],
-    [46, 230, 214],
-    [255, 226, 154],
-  ],
   aero: [
     [30, 144, 255],
     [126, 211, 33],
@@ -111,14 +96,6 @@ export const QT_PILL_PALETTES: Record<QtTheme, Rgb[]> = {
     [10, 95, 176],
     [200, 245, 140],
     [63, 240, 224],
-  ],
-  graphite: [
-    [96, 142, 255],
-    [168, 176, 190],
-    [62, 68, 80],
-    [214, 220, 230],
-    [132, 168, 255],
-    [236, 239, 244],
   ],
   candy: [
     [255, 158, 203],

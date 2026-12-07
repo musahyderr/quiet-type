@@ -1057,14 +1057,12 @@
   },
   "colourTheme": {
     "title": "Colour theme",
-    "description": "The website's colour themes. Original is the default dark look; the others paint their scene behind the window and recolour the recording pill.",
+    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
     "options": {
       "prism": "Original",
-      "synth": "Synthwave",
-      "aero": "Frutiger Aero",
-      "graphite": "Graphite",
       "candy": "Cotton Candy",
-      "lagoon": "Blue Lagoon"
+      "lagoon": "Blue Lagoon",
+      "aero": "Frutiger Aero"
     }
   }
 }
