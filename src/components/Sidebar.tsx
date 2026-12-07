@@ -20,7 +20,10 @@ import {
   ModelsSettings,
 } from "./settings";
 
-const CONTRIBUTE_URL = "https://github.com/musahyderr/quiet-type#readme";
+const CONTRIBUTE_URL = "https://buymeacoffee.com/hydersyed";
+const FEEDBACK_URL = "https://github.com/musahyderr/quiet-type/issues/new/choose";
+const DOWNLOAD_URL = "https://github.com/musahyderr/quiet-type/releases/latest";
+const open = (url: string) => () => openUrl(url).catch(console.error);
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
@@ -130,11 +133,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <button
         type="button"
         className="qt-contribute"
-        onClick={() => openUrl(CONTRIBUTE_URL).catch(console.error)}
+        onClick={open(CONTRIBUTE_URL)}
       >
         <span aria-hidden="true">♥</span>
         {t("sidebar.contribute")}
       </button>
+      <div className="qt-rail-links">
+        <button type="button" onClick={open(FEEDBACK_URL)}>
+          {t("sidebar.feedback")}
+        </button>
+        <button type="button" onClick={open(DOWNLOAD_URL)}>
+          {t("sidebar.download")}
+        </button>
+      </div>
     </nav>
   );
 };

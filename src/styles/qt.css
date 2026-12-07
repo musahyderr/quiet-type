@@ -18,13 +18,13 @@ body {
   background: var(--color-background);
 }
 
-/* One accent per page: the website's six prism colours. */
-[data-section="general"] { --qt-accent: #ec8070; }
-[data-section="models"] { --qt-accent: #8e68de; }
-[data-section="history"] { --qt-accent: #5cc4b0; }
-[data-section="advanced"] { --qt-accent: #d668a8; }
-[data-section="postprocessing"] { --qt-accent: #ecba68; }
-[data-section="about"] { --qt-accent: #4e70e2; }
+/* One accent per page; the colour theme (lib/qtTheme.ts) sets them. */
+[data-section="general"] { --qt-accent: var(--qt-a-general, #ec8070); }
+[data-section="models"] { --qt-accent: var(--qt-a-models, #8e68de); }
+[data-section="history"] { --qt-accent: var(--qt-a-history, #5cc4b0); }
+[data-section="advanced"] { --qt-accent: var(--qt-a-advanced, #d668a8); }
+[data-section="postprocessing"] { --qt-accent: var(--qt-a-postprocessing, #ecba68); }
+[data-section="about"] { --qt-accent: var(--qt-a-about, #4e70e2); }
 [data-section="debug"] { --qt-accent: #8b8d94; }
 [data-section] {
   --color-logo-primary: var(--qt-accent);
@@ -212,4 +212,77 @@ body {
 .qt-rows .min-h-12 {
   padding-left: 0 !important;
   padding-right: 0 !important;
+}
+
+/* Feedback and download: two quiet text links under Contribute. */
+.qt-rail-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  padding-left: 2px;
+}
+.qt-rail-links button {
+  all: unset;
+  font-size: 11px;
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+.qt-rail-links button:hover,
+.qt-rail-links button:focus-visible {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Colour theme swatches. */
+.qt-swatches {
+  display: flex;
+  gap: 8px;
+}
+.qt-swatch {
+  all: unset;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s;
+}
+.qt-swatch:hover {
+  transform: scale(1.1);
+}
+.qt-swatch[aria-checked="true"],
+.qt-swatch:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Colour theme scene: painted behind the whole window, under a veil in the
+   window's own background colour so text keeps its contrast. */
+.qt-scene,
+.qt-scene-veil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.qt-scene-veil {
+  background: color-mix(in srgb, var(--color-background) 58%, transparent);
+}
+/* Bright daytime scenes need a deeper veil to keep the labels readable. */
+[data-qt-scene="aero"] .qt-scene-veil,
+[data-qt-scene="candy"] .qt-scene-veil {
+  background: color-mix(in srgb, var(--color-background) 74%, transparent);
+}
+[data-qt-scene] body {
+  background: var(--color-background);
+}
+/* The scene sits under the window's content, never under the page itself. */
+[data-section] {
+  isolation: isolate;
+}
+[data-qt-scene] .qt-rail {
+  background: color-mix(in srgb, var(--color-background) 35%, transparent);
 }

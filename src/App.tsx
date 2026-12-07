@@ -41,6 +41,11 @@ import { commands } from "@/bindings";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { NoticePanel } from "@/components/notices/NoticePanel";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
+import { applyQtTheme, getQtTheme } from "./lib/qtTheme";
+import SceneBackground from "./components/qt/SceneBackground";
+
+// Quiet Type: the chosen colour theme, before the first paint.
+applyQtTheme(getQtTheme());
 
 // flow is first-run onboarding; the rest are single screens for returning users.
 type OnboardingStep =
@@ -327,6 +332,7 @@ function App() {
         className="h-screen flex flex-col select-none cursor-default"
         data-section={currentSection}
       >
+        <SceneBackground />
         <ErrorBoundary context="What's New">
           <WhatsNewGate />
         </ErrorBoundary>

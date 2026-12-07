@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import "./RecordingOverlay.css";
 import "./QtPill.css"; // Quiet Type: blue pill skin
 import QtOrb from "./QtOrb";
+import QtCardScene from "./QtCardScene";
 import { useQtDesign } from "./qtDesign";
 import QtLiveWords from "./QtLiveWords";
 import { commands, events } from "@/bindings";
@@ -43,6 +44,8 @@ const SLOW_MODEL_LOAD_MS = 2000;
 
 // Matches the delay in `hide_recording_overlay`, so a notice can fade out.
 const OVERLAY_FADE_MS = 300;
+// Matches `finish_recording_overlay`: the finishing flourish's hide delay.
+const OVERLAY_DONE_MS = 420;
 
 // 13px padding on each side, the 16px badge and its 7px gap.
 const NOTICE_PILL_CHROME = 49;
@@ -55,6 +58,7 @@ const RecordingOverlay: React.FC = () => {
     document.documentElement.dataset.qtDesign = qtDesign;
   }, [qtDesign]);
   const [isVisible, setIsVisible] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // `Stream::play()` returning does not mean hardware callbacks are flowing.
   // Stay visually in an arming state until the backend processes the first
@@ -109,6 +113,7 @@ const RecordingOverlay: React.FC = () => {
       });
 
       const unlistenShow = await listen("show-overlay", async (event) => {
+        setFinishing(false);
         const overlayState = event.payload as OverlayState;
         clearTimeout(fadeTimerRef.current);
         if (!isNoticeState(overlayState)) setNotice(null);
@@ -146,7 +151,7 @@ const RecordingOverlay: React.FC = () => {
         setIsVisible(true);
       });
 
-      const unlistenHide = await listen("hide-overlay", () => {
+      const hide = (clearAfterMs = OVERLAY_FADE_MS) => {
         setIsVisible(false);
         setCaptureReady(false);
         // A notice keeps rendering while it fades. Dropping the transcript here
@@ -155,7 +160,17 @@ const RecordingOverlay: React.FC = () => {
         fadeTimerRef.current = setTimeout(() => {
           setNotice(null);
           setStreamText({ committed: "", tentative: "" });
-        }, OVERLAY_FADE_MS);
+        }, clearAfterMs);
+      };
+      const unlistenHide = await listen("hide-overlay", () => {
+        setFinishing(false);
+        hide();
+      });
+      // The text was typed: a short finishing flourish plays as the pill goes.
+      const unlistenDone = await listen("overlay-done", () => {
+        setFinishing(true);
+        // Keep the words up until the flourish (and the window) is gone.
+        hide(OVERLAY_DONE_MS);
       });
 
       const unlistenReady = await listen("recording-ready", () => {
@@ -216,6 +231,7 @@ const RecordingOverlay: React.FC = () => {
         unlistenNotice();
         unlistenShow();
         unlistenHide();
+        unlistenDone();
         unlistenReady();
         unlistenLevel();
         unlistenStream();
@@ -386,7 +402,10 @@ const RecordingOverlay: React.FC = () => {
     const collapsed = working && !hasText;
 
     return (
-      <div dir={direction} className={`ov-stage ${position}`}>
+      <div
+        dir={direction}
+        className={`ov-stage ${position} ${finishing ? "qt-done" : ""}`}
+      >
         {noticeProbe}
         <div
           key={session}
@@ -396,6 +415,7 @@ const RecordingOverlay: React.FC = () => {
           style={liveNotice && !open ? { width: noticeWidth } : undefined}
           onClick={dismissNotice}
         >
+          <QtCardScene />
           <QtOrb
             design={qtDesign}
             levels={levels}
@@ -459,7 +479,7 @@ const RecordingOverlay: React.FC = () => {
   return (
     <div
       dir={direction}
-      className={`ov-stage ${position} ov-fade ${isVisible ? "show" : ""}`}
+      className={`ov-stage ${position} ov-fade ${isVisible ? "show" : ""} ${finishing ? "qt-done" : ""}`}
     >
       {noticeProbe}
       <div
@@ -467,6 +487,7 @@ const RecordingOverlay: React.FC = () => {
         style={shownNotice ? { width: noticeWidth } : undefined}
         onClick={dismissNotice}
       >
+        <QtCardScene />
         <QtOrb
           design={qtDesign}
           levels={levels}

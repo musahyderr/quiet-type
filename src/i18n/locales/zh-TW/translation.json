@@ -20,7 +20,9 @@
     "history": "歷史紀錄",
     "debug": "偵錯",
     "about": "關於",
-    "contribute": "Contribute"
+    "contribute": "Contribute",
+    "feedback": "Feedback",
+    "download": "Download"
   },
   "onboarding": {
     "customModelDescription": "官方不支援",
@@ -912,7 +914,7 @@
         "models": {
           "title": "Speech models",
           "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0). Whisper Small by OpenAI, Apache-2.0. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. GGUF conversions by the Quiet Type project, downloaded from Quiet Type's own copies at huggingface.co/musahyderr. Only models whose licence allows free use are offered."
+          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
         },
         "fonts": {
           "title": "Fonts",
@@ -1051,6 +1053,18 @@
     "about": {
       "lead": "Quiet Type,",
       "accent": "made in the open."
+    }
+  },
+  "colourTheme": {
+    "title": "Colour theme",
+    "description": "The website's colour themes. Original is the default dark look; the others paint their scene behind the window and recolour the recording pill.",
+    "options": {
+      "prism": "Original",
+      "synth": "Synthwave",
+      "aero": "Frutiger Aero",
+      "graphite": "Graphite",
+      "candy": "Cotton Candy",
+      "lagoon": "Blue Lagoon"
     }
   }
 }

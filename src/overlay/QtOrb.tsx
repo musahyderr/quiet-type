@@ -10,6 +10,7 @@
 //             that blooms into petals as you speak.
 import React, { useEffect, useRef } from "react";
 import type { QtDesign } from "./qtDesign";
+import { getQtTheme, QT_PILL_PALETTES, QT_THEME_KEY } from "@/lib/qtTheme";
 
 type Props = {
   design: QtDesign;
@@ -30,15 +31,19 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const out = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
-// Rainbow colours, rich but soft (no neon): blue, violet, rose, coral, amber, teal.
-const PALETTE: [number, number, number][] = [
-  [78, 112, 226],
-  [142, 104, 222],
-  [214, 104, 168],
-  [236, 128, 112],
-  [236, 186, 104],
-  [92, 196, 176],
-];
+// The glow's six colours: the colour theme picked in settings (the website's
+// themes), Prism by default. Filled in place, so a change in settings reaches
+// the pill on its next frame through the shared localStorage.
+const PALETTE: [number, number, number][] = [];
+const loadPalette = () => {
+  PALETTE.splice(0, PALETTE.length, ...QT_PILL_PALETTES[getQtTheme()]);
+};
+loadPalette();
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === QT_THEME_KEY) loadPalette();
+  });
+}
 function paletteAt(f: number): [number, number, number] {
   const n = PALETTE.length;
   const x = ((f % n) + n) % n;

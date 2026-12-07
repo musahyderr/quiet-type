@@ -6,6 +6,7 @@ import { SettingContainer } from "../../ui/SettingContainer";
 import { AppDataDirectory } from "../AppDataDirectory";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ThemeSelector } from "../ThemeSelector";
+import { ColourThemeSelector } from "../ColourThemeSelector";
 import { LogDirectory } from "../debug";
 import { Licenses } from "./Licenses";
 
@@ -32,6 +33,7 @@ export const AboutSettings: React.FC = () => {
       <SettingsGroup title={t("settings.about.title")}>
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
         <ThemeSelector descriptionMode="tooltip" grouped={true} />
+        <ColourThemeSelector descriptionMode="tooltip" grouped={true} />
         <SettingContainer
           title={t("settings.about.version.title")}
           description={t("settings.about.version.description")}
