@@ -1661,6 +1661,8 @@ impl ModelManager {
             || self.models_dir.join(&filename).exists();
         let detector = self.missing_detector_for(model_info);
         if model_present && detector.is_none() {
+            self.verify_hf_file(&repo_id, &revision, &filename, &model_id)
+                .await?;
             self.update_download_status()?;
             let _ = self.app_handle.emit("model-download-complete", &model_id);
             return Ok(());
@@ -1738,6 +1740,8 @@ impl ModelManager {
                 return Ok(());
             }
         }
+        self.verify_hf_file(&repo_id, &revision, &filename, &model_id)
+            .await?;
 
         cleanup.disarmed = true;
         self.update_download_status()?;
@@ -1815,7 +1819,42 @@ impl ModelManager {
             mirrors: crate::catalog::language_detector_mirrors(),
             progress,
         };
-        self.fetch_hf_file(&transfer, cancel_token).await
+        if !self.fetch_hf_file(&transfer, cancel_token).await? {
+            return Ok(false);
+        }
+        self.verify_hf_file(
+            &detector.repo_id,
+            &detector.revision,
+            &detector.filename,
+            LANGUAGE_DETECTOR_ID,
+        )
+        .await?;
+        Ok(true)
+    }
+
+    /// Checks a file fetched from Hugging Face (or already in its cache, or
+    /// placed by a mirror) against the catalog's SHA-256. A mismatch deletes
+    /// the file and fails, so a tampered or corrupt download is never loaded.
+    /// Files the catalog doesn't list (found in the HF cache) are not checked.
+    async fn verify_hf_file(
+        &self,
+        repo_id: &str,
+        revision: &str,
+        filename: &str,
+        label: &str,
+    ) -> Result<()> {
+        let Some(expected) = crate::catalog::expected_sha256(repo_id, filename) else {
+            return Ok(());
+        };
+        let path = hf_cached_path(repo_id, revision, filename)
+            .unwrap_or_else(|| self.models_dir.join(filename));
+        // In the HF cache the snapshot entry links to a blob: check (and on a
+        // mismatch delete) the blob itself, so a retry can't reuse it.
+        let path = std::fs::canonicalize(&path).unwrap_or(path);
+        let label = label.to_string();
+        tokio::task::spawn_blocking(move || Self::verify_sha256(&path, Some(expected), &label))
+            .await
+            .map_err(|e| anyhow::anyhow!("Hash check stopped: {e}"))?
     }
 
     /// Fetch one file from Hugging Face into the shared cache, retrying, then

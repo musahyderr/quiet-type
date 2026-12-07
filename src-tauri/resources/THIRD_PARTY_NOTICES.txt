@@ -46,6 +46,54 @@ byte for byte; the weights are otherwise unchanged.
   under Apache-2.0. Used to detect the spoken language.
   Source: https://huggingface.co/speechbrain/lang-id-voxlingua107-ecapa
   Copy: https://huggingface.co/musahyderr/lang-id-voxlingua107-ecapa-gguf
+
+Other speech models, offered in the app and downloaded only when picked,
+straight from the Handy project's GGUF conversions on Hugging Face, pinned to
+one commit and checked against the catalog's SHA-256. Each keeps its maker's
+licence, linked from its page:
+
+- Parakeet Unified English 0.6B, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf
+- Canary 180M Flash, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/canary-180m-flash-gguf
+- Cohere Transcribe, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/cohere-transcribe-03-2026-gguf
+- Whisper Medium, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/whisper-medium-gguf
+- Voxtral Mini 4B Realtime, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/Voxtral-Mini-4B-Realtime-2602-gguf
+- Parakeet Ultra, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/parakeet-ultra-gguf
+- Parakeet TDT 0.6B v2, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v2-gguf
+- Qwen3-ASR 0.6B, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf
+- Canary 1B v2, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/canary-1b-v2-gguf
+- Canary-Qwen 2.5B, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/canary-qwen-2.5b-gguf
+- Cohere Transcribe Arabic, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/cohere-transcribe-arabic-07-2026-gguf
+- GigaAM v3 E2E-CTC, licensed under MIT.
+  Download: https://huggingface.co/handy-computer/gigaam-v3-e2e-ctc-gguf
+- GigaAM v3 E2E-RNN-T, licensed under MIT.
+  Download: https://huggingface.co/handy-computer/gigaam-v3-e2e-rnnt-gguf
+- Granite Speech 5.0 470M TurboCTC, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/granite-speech-5.0-470m-turboctc-gguf
+- Granite Speech 4.1 2B, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/granite-speech-4.1-2b-gguf
+- Parakeet TDT-CTC 110M, licensed under CC-BY-4.0.
+  Download: https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf
+- Qwen3-ASR 1.7B, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf
+- Voxtral Mini 3B, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/Voxtral-Mini-3B-2507-gguf
+- Whisper Large v3 Turbo, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf
+- Breeze-ASR-25, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/Breeze-ASR-25-gguf
+- Whisper Large v3, licensed under Apache-2.0.
+  Download: https://huggingface.co/handy-computer/whisper-large-v3-gguf
 - Silero VAD v6 by Silero Team, MIT License. Bundled in the installer to
   detect speech. Source: https://github.com/snakers4/silero-vad
 

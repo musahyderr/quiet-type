@@ -37,11 +37,10 @@ const SCHEMA: u32 = 2;
 // which this fork has no agreement to use.
 const MIRRORS: &[&str] = &[];
 
-/// Quiet Type hosts its own copies of the models it offers, so downloads
-/// never depend on another project's servers. Each copy is the very file the
-/// catalog lists (same name, size and SHA-256), re-uploaded to our own
-/// Hugging Face repo and pinned to the commit that holds it. Only these
-/// models are offered; every other catalog entry is dropped at load.
+/// Quiet Type hosts its own copies of its two main models, so the default
+/// downloads never depend on another project's servers. Each copy is the very
+/// file the catalog lists (same name, size and SHA-256), re-uploaded to our own
+/// Hugging Face repo and pinned to the commit that holds it.
 /// `(catalog id, repository, revision, quant)`.
 const HOSTED: &[(&str, &str, &str, &str)] = &[
     (
@@ -65,12 +64,24 @@ const HOSTED: &[(&str, &str, &str, &str)] = &[
 ];
 
 /// Points every hosted model at our copy and keeps only the hosted quant.
-/// Drops every other model, except the voice detector, which ships inside
-/// the app and is never downloaded.
+/// Every other curated transcription model with a free licence stays at its
+/// original Hugging Face repo, pinned to the catalog's commit (a full commit
+/// hash, never a branch); `ModelManager::verify_hf_file` checks every file
+/// against the catalog's SHA-256 either way. Uncurated
+/// entries (no description) are dropped, and so is everything else except
+/// the voice detector, which ships inside the app and is never downloaded.
+fn is_commit_hash(revision: &str) -> bool {
+    revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 fn apply_hosting(root: &mut CatalogRoot) {
     root.models.retain_mut(|m| {
         let Some((_, repo, revision, quant)) = HOSTED.iter().find(|(id, ..)| *id == m.id) else {
-            return m.role == "vad";
+            return m.role == "vad"
+                || (m.role == "asr"
+                    && !m.description.is_empty()
+                    && license_allowed(m.license.as_deref())
+                    && is_commit_hash(&m.revision));
         };
         m.repository = repo.to_string();
         m.revision = revision.to_string();
@@ -86,6 +97,14 @@ fn apply_hosting(root: &mut CatalogRoot) {
 const HANDY_RANKING: &[(&str, u32, bool)] = &[
     ("parakeet-tdt-0.6b-v3", 1, true),
     ("whisper-small", 2, true),
+    ("parakeet-unified-en-0.6b", 3, false),
+    ("whisper-large-v3-turbo", 4, false),
+    ("parakeet-tdt-0.6b-v2", 5, false),
+    ("canary-1b-v2", 6, false),
+    ("Qwen3-ASR-0.6B", 7, false),
+    ("whisper-medium", 8, false),
+    ("parakeet-tdt_ctc-110m", 9, false),
+    ("canary-180m-flash", 10, false),
 ];
 
 #[derive(Deserialize)]
@@ -494,6 +513,17 @@ fn mirror_files(
         .collect()
 }
 
+/// The catalog's SHA-256 for `filename` in `repo_id`, for checking a file
+/// fetched from Hugging Face. `None` for files the catalog doesn't list.
+pub fn expected_sha256(repo_id: &str, filename: &str) -> Option<&'static str> {
+    ROOT.models
+        .iter()
+        .filter(|m| m.repository == repo_id)
+        .flat_map(|m| m.files.values())
+        .find(|f| f.filename == filename)
+        .map(|f| f.sha256.as_str())
+}
+
 /// The catalog descriptor + specific `files[]` entry owning `filename`,
 /// matched across every listed quant (not just the default) of every offered
 /// transcription model. `repo_id`, when given, must also match — the HF-cache
@@ -586,26 +616,33 @@ mod tests {
     }
 
     #[test]
-    fn only_our_hosted_copies_are_offered() {
-        let ids: BTreeSet<&str> = ROOT.models.iter().map(|m| m.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            BTreeSet::from([
-                "lang-id-voxlingua107-ecapa",
-                "parakeet-tdt-0.6b-v3",
-                "silero-vad-v6.2",
-                "whisper-small",
-            ])
-        );
-        assert_eq!(CATALOG.len(), 2);
+    fn offered_models_are_hosted_or_pinned_upstream() {
+        // Our own copies for the two main models; every other offered model is
+        // curated, freely licensed and pinned to a full commit hash.
+        for (id, repo, ..) in HOSTED {
+            let m = ROOT.models.iter().find(|m| m.id == *id).unwrap();
+            assert_eq!(m.repository, *repo);
+        }
+        assert!(CATALOG.len() > 2, "more than our two hosted models");
         for d in CATALOG.iter() {
             let ModelSource::HuggingFace { repo_id, revision } = &d.source else {
                 panic!("{}: not a Hugging Face source", d.id);
             };
-            assert!(repo_id.starts_with("musahyderr/"), "{}", d.id);
-            assert_eq!(revision.len(), 40, "{}: revision must be a commit", d.id);
-            assert_eq!(d.files.len(), 1, "{}: only the hosted quant", d.id);
-            assert!(d.id.starts_with(repo_id.as_str()));
+            assert!(
+                repo_id.starts_with("musahyderr/") || repo_id.starts_with("handy-computer/"),
+                "{}",
+                d.id
+            );
+            assert!(is_commit_hash(revision), "{}: revision must be a commit", d.id);
+            assert!(!d.description.is_empty(), "{}: needs a description", d.id);
+            for f in &d.files {
+                assert!(
+                    expected_sha256(repo_id, &f.filename).is_some_and(|h| h.len() == 64),
+                    "{}: {} has no SHA-256",
+                    d.id,
+                    f.filename
+                );
+            }
         }
         let detector = LANGUAGE_DETECTOR.as_ref().unwrap();
         assert!(detector.repo_id.starts_with("musahyderr/"));
@@ -723,7 +760,10 @@ mod tests {
             Some("musahyderr/whisper-small-gguf/whisper-small-Q8_0.gguf")
         );
         assert!(registry_id("parakeet-tdt-0.6b-v3").is_some());
-        assert!(registry_id("whisper-large-v3").is_none());
+        assert!(registry_id("whisper-large-v3")
+            .is_some_and(|id| id.starts_with("handy-computer/whisper-large-v3-gguf/")));
+        // Non-commercial licence: never offered.
+        assert!(registry_id("canary-1b").is_none());
         assert!(registry_id("lang-id-voxlingua107-ecapa").is_none());
     }
 

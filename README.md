@@ -67,5 +67,30 @@ give it a different name and logo so people don't mistake it for Quiet Type.
 - [Whisper small](https://huggingface.co/openai/whisper-small) by OpenAI (Apache-2.0): Hindi and Urdu speech model.
 - [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team (MIT): tells speech from silence.
 
+Other speech models you can pick in the app come straight from the Handy project's
+GGUF copies on Hugging Face, pinned to one commit and checked against a SHA-256 hash:
+
+- Parakeet Unified English 0.6B (CC-BY-4.0): [handy-computer/parakeet-unified-en-0.6b-gguf](https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf)
+- Canary 180M Flash (CC-BY-4.0): [handy-computer/canary-180m-flash-gguf](https://huggingface.co/handy-computer/canary-180m-flash-gguf)
+- Cohere Transcribe (Apache-2.0): [handy-computer/cohere-transcribe-03-2026-gguf](https://huggingface.co/handy-computer/cohere-transcribe-03-2026-gguf)
+- Whisper Medium (Apache-2.0): [handy-computer/whisper-medium-gguf](https://huggingface.co/handy-computer/whisper-medium-gguf)
+- Voxtral Mini 4B Realtime (Apache-2.0): [handy-computer/Voxtral-Mini-4B-Realtime-2602-gguf](https://huggingface.co/handy-computer/Voxtral-Mini-4B-Realtime-2602-gguf)
+- Parakeet Ultra (CC-BY-4.0): [handy-computer/parakeet-ultra-gguf](https://huggingface.co/handy-computer/parakeet-ultra-gguf)
+- Parakeet TDT 0.6B v2 (CC-BY-4.0): [handy-computer/parakeet-tdt-0.6b-v2-gguf](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v2-gguf)
+- Qwen3-ASR 0.6B (Apache-2.0): [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf)
+- Canary 1B v2 (CC-BY-4.0): [handy-computer/canary-1b-v2-gguf](https://huggingface.co/handy-computer/canary-1b-v2-gguf)
+- Canary-Qwen 2.5B (CC-BY-4.0): [handy-computer/canary-qwen-2.5b-gguf](https://huggingface.co/handy-computer/canary-qwen-2.5b-gguf)
+- Cohere Transcribe Arabic (Apache-2.0): [handy-computer/cohere-transcribe-arabic-07-2026-gguf](https://huggingface.co/handy-computer/cohere-transcribe-arabic-07-2026-gguf)
+- GigaAM v3 E2E-CTC (MIT): [handy-computer/gigaam-v3-e2e-ctc-gguf](https://huggingface.co/handy-computer/gigaam-v3-e2e-ctc-gguf)
+- GigaAM v3 E2E-RNN-T (MIT): [handy-computer/gigaam-v3-e2e-rnnt-gguf](https://huggingface.co/handy-computer/gigaam-v3-e2e-rnnt-gguf)
+- Granite Speech 5.0 470M TurboCTC (Apache-2.0): [handy-computer/granite-speech-5.0-470m-turboctc-gguf](https://huggingface.co/handy-computer/granite-speech-5.0-470m-turboctc-gguf)
+- Granite Speech 4.1 2B (Apache-2.0): [handy-computer/granite-speech-4.1-2b-gguf](https://huggingface.co/handy-computer/granite-speech-4.1-2b-gguf)
+- Parakeet TDT-CTC 110M (CC-BY-4.0): [handy-computer/parakeet-tdt_ctc-110m-gguf](https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf)
+- Qwen3-ASR 1.7B (Apache-2.0): [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf)
+- Voxtral Mini 3B (Apache-2.0): [handy-computer/Voxtral-Mini-3B-2507-gguf](https://huggingface.co/handy-computer/Voxtral-Mini-3B-2507-gguf)
+- Whisper Large v3 Turbo (Apache-2.0): [handy-computer/whisper-large-v3-turbo-gguf](https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf)
+- Breeze-ASR-25 (Apache-2.0): [handy-computer/Breeze-ASR-25-gguf](https://huggingface.co/handy-computer/Breeze-ASR-25-gguf)
+- Whisper Large v3 (Apache-2.0): [handy-computer/whisper-large-v3-gguf](https://huggingface.co/handy-computer/whisper-large-v3-gguf)
+
 The speech models are not ours: each keeps its maker's licence (listed in the app under
 About → Licences and in [THIRD_PARTY_NOTICES](src-tauri/resources/THIRD_PARTY_NOTICES.txt)).
