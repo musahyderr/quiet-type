@@ -801,7 +801,7 @@
       },
       "alwaysOnMicrophone": {
         "label": "Keep the microphone ready",
-        "description": "Catches your very first word. The microphone stays open while Quiet Type runs, so Windows shows the microphone icon. Quiet Type only uses what you say while you hold your talk key. Off by default."
+        "description": "Catches your very first word. The microphone stays open while Quiet Type runs, so your computer shows that the microphone is in use. Quiet Type only uses what you say while you hold your talk key. Off by default."
       },
       "clamshellMicrophone": {
         "title": "Clamshell Microphone",
