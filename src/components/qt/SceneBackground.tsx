@@ -17,8 +17,19 @@ const SceneBackground: React.FC = () => {
     if (scene) root.dataset.qtScene = scene;
     else delete root.dataset.qtScene;
     const cv = ref.current;
-    if (!scene || !cv) return;
-    return runScene(cv, scene, { fps: 15, idleFps: 4, fieldScale: 4, maxDpr: 1.5 });
+    const stop =
+      scene && cv
+        ? runScene(cv, scene, {
+            fps: 15,
+            idleFps: 4,
+            fieldScale: 4,
+            maxDpr: 1.5,
+          })
+        : undefined;
+    return () => {
+      stop?.();
+      delete root.dataset.qtScene;
+    };
   }, [scene]);
 
   if (!scene) return null;

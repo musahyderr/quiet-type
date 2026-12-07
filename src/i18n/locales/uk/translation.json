@@ -299,7 +299,8 @@
     "allLanguages": "Усі",
     "downloadingLine": "Завантаження {{percent}}% з {{total}}",
     "customLine": "Додано з вашої папки моделей. Без оцінки.",
-    "legacyLine": "Старе завантаження. Без оцінки."
+    "legacyLine": "Старе завантаження. Без оцінки.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Пошук мов",

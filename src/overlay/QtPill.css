@@ -213,8 +213,7 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
-  animation: qt-type var(--type-dur, 200ms) linear var(--type-delay, 0ms)
-    both;
+  animation: qt-type var(--type-dur, 200ms) linear var(--type-delay, 0ms) both;
 }
 .stext-cap .ow.tentative {
   color: var(--qt-word-dim);
@@ -317,14 +316,26 @@
   height: 100%;
   z-index: -1;
   border-radius: inherit;
-  opacity: 0.42;
+  opacity: 0.8;
   pointer-events: none;
   transition: opacity 360ms ease 80ms;
 }
-/* Bright daytime scenes stay further back so light words keep their contrast. */
-.qt-card-scene[data-scene="aero"],
-.qt-card-scene[data-scene="candy"] {
-  opacity: 0.26;
+/* A soft shade over the scene, darkest behind the words, so light text keeps
+   its contrast on bright daytime scenes. */
+.qt-card-scrim {
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 14, 30, 0.55) 0%,
+    rgba(8, 14, 30, 0.38) 60%,
+    rgba(8, 14, 30, 0.2) 100%
+  );
+}
+/* Over a scene, the living glow is lighter and blends in, so the scene
+   reads through it instead of under a layer of speckle. */
+[data-qt-scene] .scard .qt-waves {
+  opacity: 0.5;
+  mix-blend-mode: screen;
 }
 .scard:not(.open):not(.working):not(.cworking):not(.cnotice) > .qt-card-scene {
   opacity: 0;

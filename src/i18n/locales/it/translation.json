@@ -299,7 +299,8 @@
     "allLanguages": "Tutte",
     "downloadingLine": "Download del {{percent}}% di {{total}}",
     "customLine": "Aggiunto dalla tua cartella dei modelli. Non valutato.",
-    "legacyLine": "Un download precedente. Non valutato."
+    "legacyLine": "Un download precedente. Non valutato.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Cerca lingue",

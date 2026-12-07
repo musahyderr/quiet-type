@@ -299,7 +299,8 @@
     "allLanguages": "ทั้งหมด",
     "downloadingLine": "กำลังดาวน์โหลด {{percent}}% จาก {{total}}",
     "customLine": "เพิ่มจากโฟลเดอร์โมเดลของคุณ ไม่มีการจัดระดับ",
-    "legacyLine": "ไฟล์ดาวน์โหลดรูปแบบเก่า ไม่มีการจัดระดับ"
+    "legacyLine": "ไฟล์ดาวน์โหลดรูปแบบเก่า ไม่มีการจัดระดับ",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "ค้นหาภาษา",

@@ -299,7 +299,8 @@
     "allLanguages": "全部",
     "downloadingLine": "已下載 {{percent}}%（共 {{total}}）",
     "customLine": "從您的模型資料夾新增。未評分。",
-    "legacyLine": "較舊的下載項目。未評分。"
+    "legacyLine": "較舊的下載項目。未評分。",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "搜尋語言",

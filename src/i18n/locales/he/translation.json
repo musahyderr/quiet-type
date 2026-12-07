@@ -299,7 +299,8 @@
     "allLanguages": "הכול",
     "downloadingLine": "מוריד {{percent}}% מתוך {{total}}",
     "customLine": "נוסף מתיקיית המודלים שלך. לא מדורג.",
-    "legacyLine": "הורדה ישנה יותר. לא מדורג."
+    "legacyLine": "הורדה ישנה יותר. לא מדורג.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "חיפוש שפות",

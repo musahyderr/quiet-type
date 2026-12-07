@@ -299,7 +299,8 @@
     "allLanguages": "Tümü",
     "downloadingLine": "{{total}} içinden %{{percent}} indiriliyor",
     "customLine": "Modeller klasörünüzden eklendi. Derecelendirilmedi.",
-    "legacyLine": "Eski bir indirme. Derecelendirilmedi."
+    "legacyLine": "Eski bir indirme. Derecelendirilmedi.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Dil ara",

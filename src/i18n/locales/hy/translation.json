@@ -299,7 +299,8 @@
     "allLanguages": "Բոլորը",
     "downloadingLine": "Ներբեռնվում է {{percent}}%՝ {{total}}-ից",
     "customLine": "Ավելացված է ձեր մոդելների պանակից։ Գնահատված չէ։",
-    "legacyLine": "Ավելի հին ներբեռնում։ Գնահատված չէ։"
+    "legacyLine": "Ավելի հին ներբեռնում։ Գնահատված չէ։",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Որոնել լեզուներ",

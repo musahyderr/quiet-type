@@ -299,7 +299,8 @@
     "allLanguages": "Vše",
     "downloadingLine": "Stahuje se {{percent}} % z {{total}}",
     "customLine": "Přidáno z vaší složky modelů. Nehodnoceno.",
-    "legacyLine": "Starší stažená verze. Nehodnoceno."
+    "legacyLine": "Starší stažená verze. Nehodnoceno.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Hledat jazyky",

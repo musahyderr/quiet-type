@@ -299,7 +299,8 @@
     "allLanguages": "Totes",
     "downloadingLine": "S'està baixant el {{percent}} % de {{total}}",
     "customLine": "Afegit des de la carpeta de models. Sense puntuar.",
-    "legacyLine": "Una baixada antiga. Sense puntuar."
+    "legacyLine": "Una baixada antiga. Sense puntuar.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Cerca llengües",

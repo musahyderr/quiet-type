@@ -4,6 +4,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { ProgressRing } from "@/components/shared/ProgressRing";
 import { Tag } from "@/components/shared/Tag";
 import { formatModelSize } from "@/lib/utils/format";
+import { languageName } from "@/lib/constants/languages";
 import { useSettingsStore } from "@/stores/settingsStore";
 import type { PickRole } from "@/lib/models/catalog";
 import { CAPABILITIES, CAPABILITY_KEYS, type Capability } from "./capabilities";
@@ -64,7 +65,7 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
   onDisk = false,
   vt,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { grading, actions, highlighted } = useModelTable();
   const debug = useSettingsStore((s) => s.settings?.debug_mode ?? false);
   const role = grading.roleOf(entry.model);
@@ -105,6 +106,14 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
     mark
   );
 
+  // Which languages it speaks, first: names for up to three, else a count.
+  const codes = [...new Set(entry.languages ?? [])];
+  const languagesLine =
+    codes.length === 0
+      ? ""
+      : codes.length <= 3
+        ? codes.map((c) => languageName(c, i18n.language)).join(", ")
+        : t("modelTable.languageCount", { count: codes.length });
   const shownLine =
     line ??
     (download ? (
@@ -123,7 +132,7 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
     ) : entry.kind === "legacy" ? (
       t("modelTable.legacyLine")
     ) : (
-      entry.description
+      [languagesLine, entry.description].filter(Boolean).join(". ")
     ));
 
   return (

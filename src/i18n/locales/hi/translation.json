@@ -299,7 +299,8 @@
     "allLanguages": "सभी",
     "downloadingLine": "{{total}} में से {{percent}}% डाउनलोड हुआ",
     "customLine": "आपके मॉडल फ़ोल्डर से जोड़ा गया. ग्रेड नहीं दिया गया.",
-    "legacyLine": "पुराना डाउनलोड. ग्रेड नहीं दिया गया."
+    "legacyLine": "पुराना डाउनलोड. ग्रेड नहीं दिया गया.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "भाषाएं खोजें",

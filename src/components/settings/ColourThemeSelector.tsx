@@ -22,7 +22,12 @@ const ThemeCard: React.FC<{ id: QtTheme; picked: boolean; name: string }> = ({
 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (id !== "prism" && ref.current) paintSceneStill(ref.current, id);
+    const cv = ref.current;
+    if (id === "prism" || !cv) return;
+    // Paint when the card has a size, and again whenever it changes.
+    const ro = new ResizeObserver(() => paintSceneStill(cv, id));
+    ro.observe(cv);
+    return () => ro.disconnect();
   }, [id]);
   return (
     <button

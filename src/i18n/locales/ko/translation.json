@@ -299,7 +299,8 @@
     "allLanguages": "전체",
     "downloadingLine": "{{total}} 중 {{percent}}% 다운로드 중",
     "customLine": "모델 폴더에서 추가됨. 등급 없음.",
-    "legacyLine": "이전 다운로드입니다. 등급 없음."
+    "legacyLine": "이전 다운로드입니다. 등급 없음.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "언어 검색",

@@ -299,7 +299,8 @@
     "allLanguages": "Mind",
     "downloadingLine": "{{percent}}% letöltve ({{total}})",
     "customLine": "A modellek mappájából hozzáadva. Nincs értékelve.",
-    "legacyLine": "Régebbi letöltés. Nincs értékelve."
+    "legacyLine": "Régebbi letöltés. Nincs értékelve.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Nyelvek keresése",

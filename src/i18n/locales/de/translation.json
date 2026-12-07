@@ -299,7 +299,8 @@
     "allLanguages": "Alle",
     "downloadingLine": "Lädt herunter: {{percent}} % von {{total}}",
     "customLine": "Aus deinem Modellordner hinzugefügt. Nicht bewertet.",
-    "legacyLine": "Ein älterer Download. Nicht bewertet."
+    "legacyLine": "Ein älterer Download. Nicht bewertet.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Sprachen suchen",

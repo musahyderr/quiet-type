@@ -19,19 +19,42 @@ const QtCardScene: React.FC = () => {
   }, []);
   const scene = theme === "prism" ? null : theme;
   useEffect(() => {
+    const root = document.documentElement;
+    if (scene) root.dataset.qtScene = scene;
+    else delete root.dataset.qtScene;
     const cv = ref.current;
-    if (!scene || !cv) return;
+    if (!scene || !cv)
+      return () => {
+        delete root.dataset.qtScene;
+      };
     // The overlay never has focus, so both rates are the same.
-    return runScene(cv, scene, { fps: 20, idleFps: 20, fieldScale: 3, maxDpr: 2 });
+    // Painted as a 240px-tall window onto the scene, so the pill shows a
+    // real slice of it rather than the whole thing squeezed small.
+    const stop = runScene(cv, scene, {
+      fps: 20,
+      idleFps: 20,
+      fieldScale: 3,
+      maxDpr: 2,
+      virtualHeight: 240,
+      // Skip frames while the card is closed (its scene is faded out).
+      isActive: () => getComputedStyle(cv).opacity !== "0",
+    });
+    return () => {
+      stop();
+      delete root.dataset.qtScene;
+    };
   }, [scene]);
   if (!scene) return null;
   return (
-    <canvas
-      ref={ref}
-      className="qt-card-scene"
-      data-scene={scene}
-      aria-hidden="true"
-    />
+    <>
+      <canvas
+        ref={ref}
+        className="qt-card-scene"
+        data-scene={scene}
+        aria-hidden="true"
+      />
+      <div className="qt-card-scene qt-card-scrim" aria-hidden="true" />
+    </>
   );
 };
 

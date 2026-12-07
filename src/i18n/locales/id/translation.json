@@ -299,7 +299,8 @@
     "allLanguages": "Semua",
     "downloadingLine": "Mengunduh {{percent}}% dari {{total}}",
     "customLine": "Ditambahkan dari folder model Anda. Tidak dinilai.",
-    "legacyLine": "Unduhan lama. Tidak dinilai."
+    "legacyLine": "Unduhan lama. Tidak dinilai.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Cari bahasa",

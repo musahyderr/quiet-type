@@ -299,7 +299,8 @@
     "allLanguages": "All",
     "downloadingLine": "Downloading {{percent}}% of {{total}}",
     "customLine": "Added from your models folder. Not graded.",
-    "legacyLine": "An older download. Not graded."
+    "legacyLine": "An older download. Not graded.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Search languages",

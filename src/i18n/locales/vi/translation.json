@@ -299,7 +299,8 @@
     "allLanguages": "Tất cả",
     "downloadingLine": "Đang tải xuống {{percent}}% của {{total}}",
     "customLine": "Được thêm từ thư mục mô hình của bạn. Không xếp hạng.",
-    "legacyLine": "Một bản tải xuống cũ. Không xếp hạng."
+    "legacyLine": "Một bản tải xuống cũ. Không xếp hạng.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Tìm kiếm ngôn ngữ",

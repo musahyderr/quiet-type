@@ -299,7 +299,8 @@
     "allLanguages": "Wszystkie",
     "downloadingLine": "Pobieranie {{percent}}% z {{total}}",
     "customLine": "Dodany z Twojego folderu modeli. Bez oceny.",
-    "legacyLine": "Starsza wersja pobrania. Bez oceny."
+    "legacyLine": "Starsza wersja pobrania. Bez oceny.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Szukaj języków",

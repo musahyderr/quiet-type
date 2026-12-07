@@ -299,7 +299,8 @@
     "allLanguages": "Alle",
     "downloadingLine": "Downloader {{percent}} % af {{total}}",
     "customLine": "Tilføjet fra din modelmappe. Ikke bedømt.",
-    "legacyLine": "En ældre download. Ikke bedømt."
+    "legacyLine": "En ældre download. Ikke bedømt.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Søg efter sprog",

@@ -1,23 +1,21 @@
 // Quiet Type: the living mercury Q at the top of the main settings page.
-// Calm by design: it breathes slowly, a rainbow drifts through the metal, and
-// when the pointer arrives it gives one small splash and leans gently toward it.
-// Drawn about 30 times a second and only while it is on screen.
+// Calm by design: it floats and bobs, its surface ripples like liquid metal,
+// the colour theme's rainbow turns through it and a sheen of light passes
+// over it now and then. When the pointer arrives it gives one small splash and
+// leans gently toward it. Drawn about 30 times a second, only while on screen.
 import React, { useEffect, useRef } from "react";
 import { drawBead } from "@/overlay/QtOrb";
 import mark from "@/assets/quiet-type-q.png";
-
-const PALETTE = [
-  "rgb(78,112,226)",
-  "rgb(142,104,222)",
-  "rgb(214,104,168)",
-  "rgb(236,128,112)",
-  "rgb(236,186,104)",
-  "rgb(92,196,176)",
-];
+import { QT_PILL_PALETTES, useQtTheme } from "@/lib/qtTheme";
 
 const QtHero: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: 0, y: 0, over: false, enteredAt: -1e9 });
+  const theme = useQtTheme();
+  const palette = useRef<string[]>([]);
+  palette.current = QT_PILL_PALETTES[theme].map(
+    (c) => `rgb(${c[0]},${c[1]},${c[2]})`,
+  );
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -35,6 +33,8 @@ const QtHero: React.FC = () => {
     let ly = 0;
     let drops: { a: number; d: number; r: number; at: number }[] = [];
     let splashedFor = -1e9;
+    const buf = document.createElement("canvas");
+    let stillKey = "";
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
     });
@@ -46,7 +46,12 @@ const QtHero: React.FC = () => {
       last = now;
       const w = cv.clientWidth;
       const h = cv.clientHeight;
+      if (!w || !h) return;
       const d = window.devicePixelRatio || 1;
+      // Reduced motion: one still frame, painted again only if the size changes.
+      const key = `${w}x${h}x${d}x${img.complete}x${palette.current[0]}`;
+      if (reduce && key === stillKey) return;
+      stillKey = key;
       if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) {
         cv.width = Math.round(w * d);
         cv.height = Math.round(h * d);
@@ -71,29 +76,82 @@ const QtHero: React.FC = () => {
       // Lean a few pixels toward the pointer, eased slowly.
       lx += ((p.over ? (p.x - cx) * 0.05 : 0) - lx) * 0.06;
       ly += ((p.over ? (p.y - cy) * 0.05 : 0) - ly) * 0.06;
-      const breath = 1 + 0.02 * Math.sin(t * 1.6);
-      const S = Math.min(w, h) * 0.86 * breath;
-      // Soft shadow under the floating Q.
+      // Float: a slow bob, and a soft squash and stretch like a drop of
+      // mercury, keeping its volume.
+      const bob = Math.sin(t * 1.1) * Math.min(w, h) * 0.035;
+      const sq = 0.03 * Math.sin(t * 2.2);
+      const S = Math.min(w, h) * 0.86;
+      // Shadow: smaller and fainter as the Q rises.
+      const lift = 0.5 - bob / (Math.min(w, h) * 0.07);
       const sh = g.createRadialGradient(cx, h * 0.93, 0, cx, h * 0.93, S * 0.4);
-      sh.addColorStop(0, "rgba(0,0,0,0.22)");
+      sh.addColorStop(0, `rgba(0,0,0,${0.16 + 0.1 * lift})`);
       sh.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = sh;
       g.beginPath();
-      g.ellipse(cx, h * 0.93, S * 0.4, S * 0.08, 0, 0, Math.PI * 2);
+      g.ellipse(
+        cx,
+        h * 0.93,
+        S * (0.32 + 0.08 * lift),
+        S * (0.06 + 0.02 * lift),
+        0,
+        0,
+        Math.PI * 2,
+      );
       g.fill();
       if (img.complete && img.naturalWidth) {
+        // Paint the Q into its own buffer: liquid ripples, then colour and
+        // light only where the metal is.
+        const B = Math.ceil(S * d);
+        if (buf.width !== B) buf.width = buf.height = B;
+        const b = buf.getContext("2d");
+        if (b) {
+          b.setTransform(1, 0, 0, 1, 0, 0);
+          b.globalCompositeOperation = "source-over";
+          b.globalAlpha = 1;
+          b.clearRect(0, 0, B, B);
+          const iw = img.naturalWidth,
+            ih = img.naturalHeight,
+            rows = 64,
+            amp = reduce ? 0 : B * 0.006;
+          for (let r = 0; r < rows; r++) {
+            const y0 = (r / rows) * ih,
+              y1 = ((r + 1) / rows) * ih;
+            const dx = Math.sin(r * 0.45 + t * 2.4) * amp;
+            b.drawImage(
+              img,
+              0,
+              y0,
+              iw,
+              y1 - y0,
+              dx,
+              (r / rows) * B,
+              B,
+              B / rows + 1,
+            );
+          }
+          b.globalCompositeOperation = "source-atop";
+          const cg = b.createConicGradient(t * 0.5, B * 0.45, B * 0.45);
+          const pal = palette.current;
+          pal.forEach((c, i) => cg.addColorStop(i / pal.length, c));
+          cg.addColorStop(1, pal[0]);
+          b.globalAlpha = 0.26;
+          b.fillStyle = cg;
+          b.fillRect(0, 0, B, B);
+          // A sheen sweeping across every seven seconds.
+          const k = ((t / 7) % 1) * 2.4 - 0.7;
+          const sw = b.createLinearGradient(B * k, 0, B * (k + 0.35), B);
+          sw.addColorStop(0, "rgba(255,255,255,0)");
+          sw.addColorStop(0.5, "rgba(255,255,255,0.55)");
+          sw.addColorStop(1, "rgba(255,255,255,0)");
+          b.globalAlpha = reduce ? 0 : 0.5;
+          b.fillStyle = sw;
+          b.fillRect(0, 0, B, B);
+        }
         g.save();
-        g.translate(cx + lx, cy + ly - S * 0.03);
-        g.rotate(0.025 * Math.sin(t * 0.9));
-        g.drawImage(img, -S / 2, -S / 2, S, S);
-        // A rainbow drifting slowly through the metal (only where the Q is).
-        g.globalCompositeOperation = "source-atop";
-        const cg = g.createConicGradient(t * 0.35, 0, 0);
-        PALETTE.forEach((c, i) => cg.addColorStop(i / PALETTE.length, c));
-        cg.addColorStop(1, PALETTE[0]);
-        g.globalAlpha = 0.14;
-        g.fillStyle = cg;
-        g.fillRect(-S / 2, -S / 2, S, S);
+        g.translate(cx + lx, cy + ly - S * 0.03 + bob);
+        g.rotate(0.04 * Math.sin(t * 0.9));
+        g.scale(1 + sq, 1 - sq);
+        g.drawImage(buf, -S / 2, -S / 2, S, S);
         g.restore();
       }
       // Droplets flung from the tail, then pulled back in.
@@ -105,7 +163,7 @@ const QtHero: React.FC = () => {
             ? 1 - Math.pow(1 - k / 0.35, 3)
             : Math.pow(1 - (k - 0.35) / 0.65, 2);
         const tx = cx + lx + S * 0.3;
-        const ty = cy + ly + S * 0.3;
+        const ty = cy + ly + S * 0.3 + bob;
         drawBead(
           g,
           tx + Math.cos(dr.a) * dr.d * reach,

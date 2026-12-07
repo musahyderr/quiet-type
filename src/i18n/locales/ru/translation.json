@@ -299,7 +299,8 @@
     "allLanguages": "Все",
     "downloadingLine": "Загрузка {{percent}} % из {{total}}",
     "customLine": "Добавлена из вашей папки моделей. Не оценивается.",
-    "legacyLine": "Старая загрузка. Не оценивается."
+    "legacyLine": "Старая загрузка. Не оценивается.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Поиск языков",

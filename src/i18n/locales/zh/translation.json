@@ -299,7 +299,8 @@
     "allLanguages": "全部",
     "downloadingLine": "正在下载 {{percent}}%（共 {{total}}）",
     "customLine": "从您的模型文件夹添加，未评级。",
-    "legacyLine": "较早下载的版本，未评级。"
+    "legacyLine": "较早下载的版本，未评级。",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "搜索语言",

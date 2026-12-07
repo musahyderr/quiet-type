@@ -299,7 +299,8 @@
     "allLanguages": "الكل",
     "downloadingLine": "جارٍ تنزيل {{percent}}% من {{total}}",
     "customLine": "أُضيف من مجلد نماذجك. غير مُقيَّم.",
-    "legacyLine": "تنزيل أقدم. غير مُقيَّم."
+    "legacyLine": "تنزيل أقدم. غير مُقيَّم.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "البحث عن اللغات",

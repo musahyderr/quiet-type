@@ -299,7 +299,8 @@
     "allLanguages": "Todos",
     "downloadingLine": "Descargando {{percent}} % de {{total}}",
     "customLine": "Añadido desde tu carpeta de modelos. Sin calificar.",
-    "legacyLine": "Una descarga antigua. Sin calificar."
+    "legacyLine": "Una descarga antigua. Sin calificar.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Buscar idiomas",

@@ -299,7 +299,8 @@
     "allLanguages": "Alle",
     "downloadingLine": "{{percent}}% van {{total}} gedownload",
     "customLine": "Toegevoegd vanuit je modellenmap. Niet beoordeeld.",
-    "legacyLine": "Een oudere download. Niet beoordeeld."
+    "legacyLine": "Een oudere download. Niet beoordeeld.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Talen zoeken",

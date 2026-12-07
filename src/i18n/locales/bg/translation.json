@@ -299,7 +299,8 @@
     "allLanguages": "Всички",
     "downloadingLine": "Изтегляне {{percent}}% от {{total}}",
     "customLine": "Добавен от папката ви с модели. Без оценка.",
-    "legacyLine": "По-старо изтегляне. Без оценка."
+    "legacyLine": "По-старо изтегляне. Без оценка.",
+    "languageCount": "{{count}} languages"
   },
   "languagePicker": {
     "search": "Търсене на езици",
