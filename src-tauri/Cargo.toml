@@ -1,6 +1,6 @@
 [package]
 name = "handy"
-version = "0.10.3"
+version = "0.10.4"
 description = "Quiet Type: free, offline voice typing"
 authors = ["musahyderr", "CJ Pais (Handy)"]
 repository = "https://github.com/musahyderr/quiet-type"
