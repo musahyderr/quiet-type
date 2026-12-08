@@ -62,7 +62,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Only allowed internet addresses in the code
         id: hosts
         continue-on-error: true
@@ -70,18 +70,18 @@ jobs:
       - name: Licences of every Rust library
         id: licences
         continue-on-error: true
-        uses: EmbarkStudios/cargo-deny-action@v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           manifest-path: src-tauri/Cargo.toml
           command: check licenses sources
       - name: Known security holes in Rust libraries (RustSec)
         id: advisories
         continue-on-error: true
-        uses: EmbarkStudios/cargo-deny-action@v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           manifest-path: src-tauri/Cargo.toml
           command: check advisories
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - name: Known security holes in interface libraries that ship
         id: npm
         continue-on-error: true
@@ -95,7 +95,7 @@ jobs:
           {"hosts":"${{ steps.hosts.outcome }}","licences":"${{ steps.licences.outcome }}","advisories":"${{ steps.advisories.outcome }}","npm":"${{ steps.npm.outcome }}"}
           JSON
           cat checks.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: proof-checks
@@ -113,8 +113,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: quiet-type-x86_64-pc-windows-msvc
           path: dist
@@ -158,7 +158,7 @@ jobs:
           Write-Host "Recognised words: $($hits -join ', ')"
           if ($hits.Count -lt 4) { throw "offline transcription did not return the test sentence" }
           @{ text = $text; words = $hits.Count } | ConvertTo-Json | Out-File offline.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: offline-proof
@@ -174,8 +174,8 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           path: artifacts
         continue-on-error: true
@@ -191,7 +191,7 @@ jobs:
           done
           python3 scripts/write_trust_json.py jobs.json artifacts trust.json
           cat trust.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: trust
           path: trust.json

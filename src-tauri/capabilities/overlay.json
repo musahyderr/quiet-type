@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay",
+  "description": "The recording pill shows words and listens for events; it needs nothing else (no files, links, dialogs, store, shortcuts or process control).",
+  "windows": ["recording_overlay"],
+  "permissions": ["core:default"]
+}
