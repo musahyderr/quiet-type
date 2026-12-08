@@ -5,10 +5,14 @@ shortcut (by default Right Ctrl on Windows, Option+Space on Mac), talk, and your
 words type themselves in where your cursor is. Nothing is uploaded.
 
 - **Live words** type in as you speak, guessed words grey, confirmed words white.
-- **Mercury pill**: a liquid mercury drop with a rainbow inside that grows into a
-  glass card as you talk. Two designs: Mercury caret and Dot bloom.
-- **English, Hindi and Urdu**: Parakeet for English, Whisper small for Hindi and
-  Urdu, switched automatically when you pick the language.
+- **A pill that listens**: a small liquid drop that opens into a glass card while you talk,
+  with a short flourish when your words are typed.
+- **Colour themes**: Original, or one of three slow, painted scenes (Cotton Candy, Blue Lagoon,
+  Frutiger Aero) behind the window and the pill.
+- **Many languages**: pick from free speech models, each listed with its languages, size and
+  what it's best at. Parakeet is the default for English.
+- **Updates in the app**: when a new version is out, a click installs it (you can turn the
+  check off).
 - **Speech to text only**: no AI rewriting, no cloud.
 
 ## Build
@@ -22,7 +26,8 @@ only allowed licences.
 ## Download
 
 Windows installers are on the [Releases](https://github.com/musahyderr/quiet-type/releases)
-page, each with a `SHA256SUMS.txt` you can check the file against. Setup fetches Microsoft
+page. GitHub shows each file's SHA-256 next to it, so you can check your download with
+`Get-FileHash` in PowerShell. Setup fetches Microsoft
 WebView2 if your computer doesn't have it. Until the installer is signed, Windows may say
 "Windows protected your PC": choose **More info**, then **Run anyway**. To remove Quiet Type,
 use Windows' **Settings > Apps**.

@@ -1,0 +1,35 @@
+# CodeRabbit review settings for Quiet Type.
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-GB
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+  # Generated or vendored files: nothing to review by hand.
+  path_filters:
+    - "!src-tauri/resources/THIRD_PARTY_NOTICES.txt"
+    - "!src/bindings.ts"
+    - "!bun.lock"
+    - "!src-tauri/Cargo.lock"
+    - "!src-tauri/gen/**"
+    - "!src/lib/qtShaderSources.ts"
+  path_instructions:
+    - path: "src-tauri/src/**/*.rs"
+      instructions: >-
+        Quiet Type promises to work offline and keep speech on the computer. Flag any new
+        network call, any address not listed in security/network-allowlist.json, any unwrap()
+        in production paths, and any change that weakens the encrypted history (it must fail
+        closed).
+    - path: "src/**/*.{ts,tsx}"
+      instructions: >-
+        Every user-facing string must go through i18next (src/i18n/locales/en/translation.json).
+        Strict TypeScript, no `any`. Errors shown to the user go through notices::raise in Rust
+        or notify in stores/noticeStore.ts, never a new toast or event.
+    - path: "src-tauri/capabilities/**"
+      instructions: >-
+        The recording pill window (recording_overlay) must keep only core:default. Flag any
+        permission added to it.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Actions are pinned to full commit SHAs with the tag in a comment. Flag unpinned
+        actions and any step that could expose secrets to pull requests from forks.
