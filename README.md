@@ -13,9 +13,17 @@ Hold a key, talk, and your words are typed wherever your cursor is. Nothing you 
 <a href="https://github.com/musahyderr/quiet-type/actions/workflows/main-build.yml"><img alt="Build and proof checks" src="https://img.shields.io/github/actions/workflow/status/musahyderr/quiet-type/main-build.yml?branch=main&label=build%20%26%20proof%20checks"></a>
 <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/musahyderr/quiet-type?color=5cc4b0"></a>
 <br>
+<a href="https://github.com/musahyderr/quiet-type/actions/workflows/test.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/musahyderr/quiet-type/test.yml?branch=main&label=tests"></a>
+<a href="https://github.com/musahyderr/quiet-type/actions/workflows/code-quality.yml"><img alt="Code quality" src="https://img.shields.io/github/actions/workflow/status/musahyderr/quiet-type/code-quality.yml?branch=main&label=code%20quality"></a>
+<br>
 <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4">
 <a href="security/network-allowlist.json"><img alt="Works offline" src="https://img.shields.io/badge/works-offline-2ea44f"></a>
 <img alt="No account, no tracking" src="https://img.shields.io/badge/no%20account-no%20tracking-2ea44f">
+<br>
+<img alt="Built with Rust" src="https://img.shields.io/badge/Rust-black?logo=rust">
+<img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24c8db?logo=tauri&logoColor=white">
+<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white">
+<img alt="React" src="https://img.shields.io/badge/React-20232a?logo=react&logoColor=61dafb">
 </p>
 
 <p>
