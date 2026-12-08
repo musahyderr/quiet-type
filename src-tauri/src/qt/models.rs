@@ -43,7 +43,9 @@ fn downloaded_model_for(app: &AppHandle, language: &str) -> Option<String> {
 pub fn switch_for_language(app: &AppHandle, language: &str) {
     let Some(model_id) = downloaded_model_for(app, language) else {
         if !preferred_models(language).is_empty() {
-            info!("quiet type: no downloaded model suited to '{language}'; keeping the current one");
+            info!(
+                "quiet type: no downloaded model suited to '{language}'; keeping the current one"
+            );
         }
         return;
     };

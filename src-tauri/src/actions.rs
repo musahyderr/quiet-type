@@ -694,7 +694,9 @@ impl ShortcutAction for TranscribeAction {
                         && rm_clone.is_recording_readiness_current(generation)
                         && !rm_clone.speech_heard()
                     {
-                        log::info!("No voice in the first {NO_VOICE_GRACE:?}; ending the recording");
+                        log::info!(
+                            "No voice in the first {NO_VOICE_GRACE:?}; ending the recording"
+                        );
                         utils::cancel_current_operation(&app_clone);
                     }
                 });

@@ -390,7 +390,11 @@ fn qt_caret_anchor(app_handle: &AppHandle, width: i32, height: i32) -> Option<(i
         return None;
     }
     let x = (caret.left - width / 2).clamp(p.x, p.x + s.width as i32 - width);
-    log::debug!("quiet type: overlay at caret ({}, {})", caret.left, caret.top);
+    log::debug!(
+        "quiet type: overlay at caret ({}, {})",
+        caret.left,
+        caret.top
+    );
     Some((x, y))
 }
 

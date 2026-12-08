@@ -633,7 +633,11 @@ mod tests {
                 "{}",
                 d.id
             );
-            assert!(is_commit_hash(revision), "{}: revision must be a commit", d.id);
+            assert!(
+                is_commit_hash(revision),
+                "{}: revision must be a commit",
+                d.id
+            );
             assert!(!d.description.is_empty(), "{}: needs a description", d.id);
             for f in &d.files {
                 assert!(
