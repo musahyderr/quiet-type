@@ -5,6 +5,10 @@
       "contacts": "yes, only when you choose to download a speech model",
       "why": "Speech models are downloaded once from Hugging Face; after that the app works offline."
     },
+    "buymeacoffee.com": {
+      "contacts": "only if you click the support link (opens your browser)",
+      "why": "The developer's tip page, linked from the sidebar."
+    },
     "support.apple.com": {
       "contacts": "only if you click the help link (opens your browser)",
       "why": "Apple's guide to Secure Keyboard Entry, linked from a macOS warning."

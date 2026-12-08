@@ -64,10 +64,10 @@ assert.equal(
 
 // a tampered manifest can't send the user anywhere but our own release assets
 for (const bad of [
-  "https://evil.example/QuietType-setup.exe",
+  "https://example.com/QuietType-setup.exe",
   "http://github.com/musahyderr/quiet-type/releases/download/v1/x.exe",
   "https://github.com/someone-else/quiet-type/releases/download/v1/x.exe",
-  "https://github.com.evil.example/musahyderr/quiet-type/releases/download/v1/x.exe",
+  "https://github.com@example.com/musahyderr/quiet-type/releases/download/v1/x.exe",
   "https://github.com/musahyderr/quiet-type/releases/download/../../../evil",
   "mailto:someone@example.com",
   "not a url",
