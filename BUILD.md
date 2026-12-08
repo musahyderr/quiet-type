@@ -101,18 +101,18 @@ This compiles a release binary and generates platform-specific bundles (deb, rpm
 
 ## Linux Install (from source)
 
-The raw binary (`src-tauri/target/release/handy`) cannot run standalone — it needs Tauri resource files (tray icons, sounds, VAD model) to be co-located at the expected path.
+The raw binary (`src-tauri/target/release/quiet-type`) cannot run standalone — it needs Tauri resource files (tray icons, sounds, VAD model) to be co-located at the expected path.
 
 **Install from the deb bundle** (works on any Linux distro):
 
 ```bash
 cd /tmp
-ar x /path/to/Quiet Type/src-tauri/target/release/bundle/deb/Handy_*_amd64.deb data.tar.gz
+ar x /path/to/quiet-type/src-tauri/target/release/bundle/deb/Quiet\ Type_*_amd64.deb data.tar.gz
 tar xzf data.tar.gz
-sudo cp usr/bin/handy /usr/bin/
+sudo cp usr/bin/quiet-type /usr/bin/
 sudo cp -a usr/lib/. /usr/lib/
 sudo cp -r usr/share/icons/hicolor/* /usr/share/icons/hicolor/
-sudo cp usr/share/applications/Quiet Type.desktop /usr/share/applications/
+sudo cp "usr/share/applications/Quiet Type.desktop" /usr/share/applications/
 ```
 
 The runtime libraries live in the app-private `/usr/lib/Quiet Type/` (on the binary's rpath), so no `ldconfig` step is needed.
@@ -120,9 +120,9 @@ The runtime libraries live in the app-private `/usr/lib/Quiet Type/` (on the bin
 After subsequent rebuilds, copy the binary and any refreshed runtime libraries:
 
 ```bash
-sudo cp src-tauri/target/release/handy /usr/bin/
-sudo mkdir -p /usr/lib/Quiet Type
-sudo cp -a src-tauri/transcribe-libs/. /usr/lib/Quiet Type/
+sudo cp src-tauri/target/release/quiet-type /usr/bin/
+sudo mkdir -p "/usr/lib/Quiet Type"
+sudo cp -a src-tauri/transcribe-libs/. "/usr/lib/Quiet Type/"
 ```
 
 Resources only need re-copying if they change upstream (new icons, sounds, models, etc.).
@@ -139,9 +139,9 @@ After installing the final bundle at `/Applications/Quiet Type.app`, quit Quiet 
 stale Accessibility record, then reopen it:
 
 ```bash
-osascript -e 'tell application id "com.pais.handy" to quit' || true
-tccutil reset Accessibility com.pais.handy
-open /Applications/Quiet Type.app
+osascript -e 'tell application id "com.musahyderr.quiettype" to quit' || true
+tccutil reset Accessibility com.musahyderr.quiettype
+open "/Applications/Quiet Type.app"
 ```
 
 Grant Accessibility again when prompted. This does not reset Microphone or other TCC
@@ -151,8 +151,8 @@ For optional diagnosis, compare the designated requirements of the previous and 
 bundles:
 
 ```bash
-codesign -dr - /path/to/previous/Quiet Type.app 2>&1
-codesign -dr - /Applications/Quiet Type.app 2>&1
+codesign -dr - "/path/to/previous/Quiet Type.app" 2>&1
+codesign -dr - "/Applications/Quiet Type.app" 2>&1
 ```
 
 An ad-hoc requirement contains a `cdhash`; a changed requirement confirms the rebuild is
@@ -168,7 +168,7 @@ and stale-permission report.
 The error from Tauri:
 
 ```
-Bundling Handy_*_amd64.AppImage
+Bundling Quiet Type_*_amd64.AppImage
 failed to bundle project `failed to run linuxdeploy`
 ```
 
@@ -243,11 +243,11 @@ and `bun run tauri build` work normally.
 
 ### Windows `tauri build` fails at bundling with `program not found`
 
-If the build compiles all the way to `Built application at: ...\handy.exe` and
+If the build compiles all the way to `Built application at: ...\quiet-type.exe` and
 then fails with:
 
 ```
-Signing C:\...\handy.exe with a custom signing command
+Signing C:\...\quiet-type.exe with a custom signing command
 failed to bundle project `program not found`
 ```
 

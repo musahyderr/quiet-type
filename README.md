@@ -4,6 +4,10 @@ Speech to text for Windows and Mac, entirely on your own computer. Hold your
 shortcut (by default Right Ctrl on Windows, Option+Space on Mac), talk, and your
 words type themselves in where your cursor is. Nothing is uploaded.
 
+**Website and download:** [quiet-type.pages.dev](https://quiet-type.pages.dev) ·
+**Support it:** [Buy me a coffee](https://buymeacoffee.com/hydersyed) ·
+**Feedback:** [musahyder7@gmail.com](mailto:musahyder7@gmail.com?subject=Quiet%20Type%20feedback)
+
 - **Live words** type in as you speak, guessed words grey, confirmed words white.
 - **A pill that listens**: a small liquid drop that opens into a glass card while you talk,
   with a short flourish when your words are typed.
@@ -39,6 +43,16 @@ message about Quiet Type. The full steps are in [docs/RELEASING.md](docs/RELEASI
 
 Linux (x64) builds are being added: a `.deb`, an `.AppImage` and an `.rpm`. The default shortcut
 there is Ctrl+Alt+Space.
+
+## Support
+
+Quiet Type is free and made by one student. If it helps you:
+
+- [Buy me a coffee](https://buymeacoffee.com/hydersyed): a one-off thank-you, any amount.
+- Sponsor it: people and companies who want their name on the website can
+  [email me about sponsoring](mailto:musahyder7@gmail.com?subject=Sponsoring%20Quiet%20Type).
+- Star this repository, or [send feedback](mailto:musahyder7@gmail.com?subject=Quiet%20Type%20feedback).
+- Fix a bug or translate the app: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 
@@ -77,6 +91,8 @@ give it a different name and logo so people don't mistake it for Quiet Type.
 
 ## Credits
 
+- Made by [musahyderr](https://github.com/musahyderr), with [Claude Code](https://claude.com/claude-code)
+  (Anthropic's AI coding assistant) helping write and review much of the code, the website and the docs.
 - [Handy](https://github.com/cjpais/Handy) by CJ Pais (MIT): the app this one grew from.
 - [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC-BY-4.0): English speech model.
 - [Whisper small](https://huggingface.co/openai/whisper-small) by OpenAI (Apache-2.0): Hindi and Urdu speech model.
