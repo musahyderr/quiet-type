@@ -578,7 +578,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 3;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 4;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -605,7 +605,9 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    false // Quiet Type: no updates from upstream Handy
+    // Quiet Type: checks this project's own GitHub Releases once at start-up
+    // (see docs/RELEASING.md). Off in Settings for anyone who wants none.
+    true
 }
 
 fn default_show_whats_new_on_update() -> bool {
@@ -1349,6 +1351,15 @@ fn apply_settings_migrations(
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
+    if stored_schema_version < 4 {
+        // Quiet Type 0.10.2 and earlier stored update checks as off, with the
+        // switch only on the debug page, so nobody chose it. In-app updates
+        // arrived in 0.10.3: turn the check on once. Turning it off in
+        // Settings afterwards sticks.
+        settings.update_checks_enabled = true;
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
 
     // The generic GPU choice was removed in favor of Auto or an exact device.
     // Normalize settings created by builds that exposed that short-lived option.
@@ -2086,6 +2097,28 @@ mod tests {
             TranscribeAcceleratorSetting::Auto
         );
         assert_eq!(settings.transcribe_gpu_device, None);
+    }
+
+    #[test]
+    fn update_checks_turn_on_once_for_stores_from_before_in_app_updates() {
+        let raw = serde_json::json!({
+            "settings_schema_version": 3,
+            "onboarding_completed": true,
+            "update_checks_enabled": false
+        });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        assert!(apply_settings_migrations(&mut settings, &raw));
+        assert!(settings.update_checks_enabled);
+
+        // Turned off again after the migration: it stays off.
+        let raw = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "onboarding_completed": true,
+            "update_checks_enabled": false
+        });
+        let mut settings: AppSettings = serde_json::from_value(raw.clone()).unwrap();
+        apply_settings_migrations(&mut settings, &raw);
+        assert!(!settings.update_checks_enabled);
     }
 
     #[test]

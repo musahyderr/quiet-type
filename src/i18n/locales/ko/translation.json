@@ -20,9 +20,9 @@
     "history": "히스토리",
     "debug": "디버그",
     "about": "정보",
-    "contribute": "Contribute",
-    "feedback": "Feedback",
-    "download": "Download"
+    "contribute": "기여하기",
+    "feedback": "피드백",
+    "download": "다운로드"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",
@@ -300,7 +300,7 @@
     "downloadingLine": "{{total}} 중 {{percent}}% 다운로드 중",
     "customLine": "모델 폴더에서 추가됨. 등급 없음.",
     "legacyLine": "이전 다운로드입니다. 등급 없음.",
-    "languageCount": "{{count}} languages"
+    "languageCount": "{{count}}개 언어"
   },
   "languagePicker": {
     "search": "언어 검색",
@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "업데이트 확인",
-        "description": "Handy의 새 버전을 자동으로 확인합니다",
+        "description": "Quiet Type은 시작할 때마다 한 번, 더 새로운 버전이 있는지 GitHub에 물어봅니다. 앱 버전만 전송됩니다. 말하거나 입력한 내용은 전혀 보내지 않습니다.",
         "lockedDescription": "시스템 구성에 의해 비활성화됨 (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -906,46 +906,46 @@
         }
       },
       "licenses": {
-        "title": "Licences and credits",
+        "title": "라이선스와 크레딧",
         "handy": {
-          "title": "Based on Handy",
-          "description": "Open-source app by CJ Pais, MIT licence",
-          "details": "Quiet Type is built on Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, used under the MIT licence. Thank you."
+          "title": "Handy 기반",
+          "description": "CJ Pais의 오픈소스 앱, MIT 라이선스",
+          "details": "Quiet Type은 Handy(github.com/cjpais/Handy)를 기반으로 만들었습니다. Copyright (c) 2025 CJ Pais, MIT 라이선스에 따라 사용합니다. 감사합니다."
         },
         "models": {
-          "title": "Speech models",
-          "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
+          "title": "음성 모델",
+          "description": "내 컴퓨터에 다운로드되어 오프라인으로 작동해요",
+          "details": "NVIDIA의 Parakeet TDT 0.6B v3(CC-BY-4.0, creativecommons.org/licenses/by/4.0)와 OpenAI의 Whisper Small(Apache-2.0)은 huggingface.co/musahyderr에 있는 Quiet Type 자체 사본에서 다운로드됩니다. 언어 감지는 SpeechBrain(VoxLingua107 ECAPA), Apache-2.0입니다. 목록의 나머지 모든 모델은 huggingface.co/handy-computer에 있는 Handy 프로젝트의 사본에서 다운로드되며 만든 사람의 라이선스(CC-BY-4.0, Apache-2.0 또는 MIT, 서드파티 라이선스 참고)를 그대로 따릅니다. GGUF 변환은 Handy 프로젝트가 했습니다. 무료로 쓸 수 있는 라이선스의 모델만 제공합니다."
         },
         "fonts": {
-          "title": "Fonts",
+          "title": "글꼴",
           "description": "SIL Open Font License 1.1",
-          "details": "Manrope, Instrument Serif and Noto Sans CJK are used under the SIL Open Font License 1.1."
+          "details": "Manrope, Instrument Serif, Noto Sans CJK는 SIL Open Font License 1.1에 따라 사용합니다."
         },
         "notices": {
-          "title": "Third-party licences",
-          "description": "Every library inside Quiet Type, with its licence text",
-          "show": "Show all licences",
-          "error": "Could not open the licence file."
+          "title": "서드파티 라이선스",
+          "description": "Quiet Type 안의 모든 라이브러리와 해당 라이선스 전문",
+          "show": "모든 라이선스 보기",
+          "error": "라이선스 파일을 열 수 없어요."
         }
       },
       "local": {
-        "title": "100% on this computer",
+        "title": "100% 이 컴퓨터에서",
         "voice": {
-          "title": "Your voice never leaves this computer",
-          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+          "title": "내 목소리는 이 컴퓨터를 떠나지 않아요",
+          "body": "음성은 내 프로세서에서 돌아가는 모델이 텍스트로 바꿉니다. 말한 내용은 아무것도 업로드되지 않아요."
         },
         "offline": {
-          "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "title": "인터넷이 꺼져 있어도 작동해요",
+          "body": "Quiet Type이 인터넷에 연결되는 건 선택한 음성 모델을 Hugging Face에서 내려받을 때와, 시작할 때 GitHub에서 새 버전을 확인할 때뿐이에요(위에서 끌 수 있어요). 말하고 입력하는 데는 인터넷이 필요 없어요."
         },
         "tracking": {
-          "title": "No account, no tracking",
-          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+          "title": "계정도, 추적도 없어요",
+          "body": "가입할 것도 없고 분석도 없어요. 나나 내 말에 대한 정보는 어디로도 전송되지 않아요."
         },
         "history": {
-          "title": "Your history stays here, encrypted",
-          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+          "title": "기록은 여기에 암호화되어 남아요",
+          "body": "지난 받아쓰기는 이 컴퓨터에만 암호화되어 저장되며, 기록에서 언제든 삭제할 수 있어요."
         }
       }
     }
@@ -965,7 +965,8 @@
     "portableUpdateMessage": "포터블 설치는 자동으로 업데이트할 수 없습니다. 아래에서 사용 중인 시스템에 맞는 설치 프로그램을 다운로드해 실행하고 같은 폴더에 설치하세요. Data/ 폴더(설정, 모델, 녹음)는 그대로 유지됩니다.",
     "portableUpdateButton": "설치 프로그램 다운로드",
     "portableUpdateBrowseMessage": "포터블 설치는 자동으로 업데이트할 수 없습니다. GitHub Releases에서 사용 중인 시스템에 맞는 최신 버전을 다운로드해 같은 폴더에 설치하세요. Data/ 폴더(설정, 모델, 녹음)는 그대로 유지됩니다.",
-    "portableUpdateBrowseButton": "GitHub Releases 열기"
+    "portableUpdateBrowseButton": "GitHub Releases 열기",
+    "updateFound": "Quiet Type {{version}}이 나왔어요. 설치하려면 창 아래쪽의 업데이트 있음을 누르세요."
   },
   "whatsNew": {
     "title": "Quiet Type v{{version}}의 새 소식"
@@ -1053,35 +1054,35 @@
   },
   "pageHeads": {
     "general": {
-      "lead": "Hold the key,",
-      "accent": "speak."
+      "lead": "키를 누르고",
+      "accent": "말하세요."
     },
     "history": {
-      "lead": "What you",
-      "accent": "said."
+      "lead": "내가",
+      "accent": "말한 것."
     },
     "models": {
-      "lead": "How it",
-      "accent": "listens."
+      "lead": "듣는",
+      "accent": "방식."
     },
     "advanced": {
-      "lead": "The",
-      "accent": "fine print."
+      "lead": "깨알",
+      "accent": "같은 설정."
     },
     "postprocessing": {
-      "lead": "Polish",
-      "accent": "the words."
+      "lead": "말을",
+      "accent": "다듬기."
     },
     "about": {
       "lead": "Quiet Type,",
-      "accent": "made in the open."
+      "accent": "투명하게 만들었어요."
     }
   },
   "colourTheme": {
-    "title": "Colour theme",
-    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
+    "title": "색상 테마",
+    "description": "오리지널은 기본 다크 모드예요. 나머지는 창과 녹음 알약 뒤에 천천히 움직이는 장면을 그려요.",
     "options": {
-      "prism": "Original",
+      "prism": "오리지널",
       "candy": "Cotton Candy",
       "lagoon": "Blue Lagoon",
       "aero": "Frutiger Aero"

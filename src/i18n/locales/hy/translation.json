@@ -20,9 +20,9 @@
     "history": "Պատմություն",
     "debug": "Վրիպազերծում",
     "about": "Ծրագրի մասին",
-    "contribute": "Contribute",
-    "feedback": "Feedback",
-    "download": "Download"
+    "contribute": "Աջակցել",
+    "feedback": "Արձագանք",
+    "download": "Ներբեռնել"
   },
   "onboarding": {
     "customModelDescription": "Պաշտոնապես չի աջակցվում",
@@ -300,7 +300,7 @@
     "downloadingLine": "Ներբեռնվում է {{percent}}%՝ {{total}}-ից",
     "customLine": "Ավելացված է ձեր մոդելների պանակից։ Գնահատված չէ։",
     "legacyLine": "Ավելի հին ներբեռնում։ Գնահատված չէ։",
-    "languageCount": "{{count}} languages"
+    "languageCount": "{{count}} լեզու"
   },
   "languagePicker": {
     "search": "Որոնել լեզուներ",
@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "Ստուգել թարմացումները",
-        "description": "Ավտոմատ ստուգել Quiet Type-ի նոր տարբերակների առկայությունը",
+        "description": "Quiet Type-ը յուրաքանչյուր գործարկման ժամանակ մեկ անգամ GitHub-ից հարցնում է՝ նոր տարբերակ կա՞։ Ուղարկվում է միայն հավելվածի տարբերակը։ Ոչինչ՝ ինչ ասում կամ գրում ես։",
         "lockedDescription": "Անջատված է համակարգի կարգավորմամբ (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -906,46 +906,46 @@
         }
       },
       "licenses": {
-        "title": "Licences and credits",
+        "title": "Արտոնագրեր և երախտիք",
         "handy": {
-          "title": "Based on Handy",
-          "description": "Open-source app by CJ Pais, MIT licence",
-          "details": "Quiet Type is built on Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, used under the MIT licence. Thank you."
+          "title": "Հիմնված է Handy-ի վրա",
+          "description": "CJ Pais-ի բաց կոդով հավելված, MIT արտոնագիր",
+          "details": "Quiet Type-ը կառուցված է Handy-ի (github.com/cjpais/Handy) վրա, Copyright (c) 2025 CJ Pais, օգտագործվում է MIT արտոնագրով։ Շնորհակալություն։"
         },
         "models": {
-          "title": "Speech models",
-          "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
+          "title": "Խոսքի մոդելներ",
+          "description": "Ներբեռնվում են քո համակարգչին և աշխատում առանց ինտերնետի",
+          "details": "NVIDIA-ի Parakeet TDT 0.6B v3-ը, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), և OpenAI-ի Whisper Small-ը, Apache-2.0, ներբեռնվում են Quiet Type-ի սեփական պատճեններից huggingface.co/musahyderr-ում։ Լեզվի որոշումը SpeechBrain-ինն է (VoxLingua107 ECAPA), Apache-2.0։ Ցանկի մյուս բոլոր մոդելները ներբեռնվում են Handy նախագծի պատճեններից huggingface.co/handy-computer-ում և պահպանում են իրենց հեղինակի արտոնագիրը (CC-BY-4.0, Apache-2.0 կամ MIT. տես Երրորդ կողմի արտոնագրեր)։ GGUF փոխարկումները Handy նախագծինն են։ Առաջարկվում են միայն այն մոդելները, որոնց արտոնագիրը թույլ է տալիս անվճար օգտագործում։"
         },
         "fonts": {
-          "title": "Fonts",
+          "title": "Տառատեսակներ",
           "description": "SIL Open Font License 1.1",
-          "details": "Manrope, Instrument Serif and Noto Sans CJK are used under the SIL Open Font License 1.1."
+          "details": "Manrope-ը, Instrument Serif-ը և Noto Sans CJK-ն օգտագործվում են SIL Open Font License 1.1-ով։"
         },
         "notices": {
-          "title": "Third-party licences",
-          "description": "Every library inside Quiet Type, with its licence text",
-          "show": "Show all licences",
-          "error": "Could not open the licence file."
+          "title": "Երրորդ կողմի արտոնագրեր",
+          "description": "Quiet Type-ի ներսի յուրաքանչյուր գրադարան՝ իր արտոնագրի տեքստով",
+          "show": "Ցույց տալ բոլոր արտոնագրերը",
+          "error": "Չհաջողվեց բացել արտոնագրի ֆայլը։"
         }
       },
       "local": {
-        "title": "100% on this computer",
+        "title": "100%՝ այս համակարգչի վրա",
         "voice": {
-          "title": "Your voice never leaves this computer",
-          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+          "title": "Քո ձայնը երբեք չի լքում այս համակարգիչը",
+          "body": "Խոսքը տեքստի է վերածվում քո սեփական պրոցեսորի վրա աշխատող մոդելով։ Ոչինչ՝ ինչ ասում ես, չի վերբեռնվում։"
         },
         "offline": {
-          "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "title": "Աշխատում է առանց ինտերնետի",
+          "body": "Quiet Type-ը առցանց է դառնում միայն քո ընտրած խոսքի մոդելը Hugging Face-ից ներբեռնելու և գործարկելիս GitHub-ում նոր տարբերակ ստուգելու համար (սա կարող ես անջատել վերևում)։ Խոսելու և գրելու համար ինտերնետ երբեք պետք չէ։"
         },
         "tracking": {
-          "title": "No account, no tracking",
-          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+          "title": "Առանց հաշվի, առանց հետևման",
+          "body": "Գրանցվելու ոչինչ չկա, վերլուծություն էլ չկա։ Քո կամ քո խոսքերի մասին ոչինչ ոչ մի տեղ չի ուղարկվում։"
         },
         "history": {
-          "title": "Your history stays here, encrypted",
-          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+          "title": "Քո պատմությունը մնում է այստեղ՝ գաղտնագրված",
+          "body": "Նախորդ թելադրանքները պահվում են միայն այս համակարգչում՝ գաղտնագրված, և կարող ես ցանկացած ժամանակ ջնջել դրանք Պատմության մեջ։"
         }
       }
     }
@@ -965,7 +965,8 @@
     "portableUpdateMessage": "Դյուրակիր տեղադրումները հնարավոր չէ ավտոմատ թարմացնել։ Ստորև ներբեռնեք ձեր համակարգի տեղադրիչը, գործարկեք այն և տեղադրեք նույն պանակում — ձեր Data/ պանակը (կարգավորումներ, մոդելներ, ձայնագրություններ) կմնա իր տեղում։",
     "portableUpdateButton": "Ներբեռնել տեղադրիչը",
     "portableUpdateBrowseMessage": "Դյուրակիր տեղադրումները հնարավոր չէ ավտոմատ թարմացնել։ Ներբեռնեք ձեր համակարգի վերջին տարբերակը GitHub-ի թողարկումներից և տեղադրեք նույն պանակում — ձեր Data/ պանակը (կարգավորումներ, մոդելներ, ձայնագրություններ) կմնա իր տեղում։",
-    "portableUpdateBrowseButton": "Բացել GitHub-ի թողարկումները"
+    "portableUpdateBrowseButton": "Բացել GitHub-ի թողարկումները",
+    "updateFound": "Quiet Type {{version}}-ը հասանելի է։ Տեղադրելու համար սեղմիր պատուհանի ներքևում գտնվող «Թարմացում հասանելի է» կոճակը։"
   },
   "whatsNew": {
     "title": "Նորույթներ Quiet Type v{{version}}-ում"
@@ -1053,35 +1054,35 @@
   },
   "pageHeads": {
     "general": {
-      "lead": "Hold the key,",
-      "accent": "speak."
+      "lead": "Պահիր ստեղնը,",
+      "accent": "խոսիր։"
     },
     "history": {
-      "lead": "What you",
-      "accent": "said."
+      "lead": "Ինչ",
+      "accent": "ասացիր։"
     },
     "models": {
-      "lead": "How it",
-      "accent": "listens."
+      "lead": "Ինչպես է",
+      "accent": "լսում։"
     },
     "advanced": {
-      "lead": "The",
-      "accent": "fine print."
+      "lead": "Մանր",
+      "accent": "տառերը։"
     },
     "postprocessing": {
-      "lead": "Polish",
-      "accent": "the words."
+      "lead": "Հղկիր",
+      "accent": "բառերը։"
     },
     "about": {
       "lead": "Quiet Type,",
-      "accent": "made in the open."
+      "accent": "ստեղծված բացահայտ։"
     }
   },
   "colourTheme": {
-    "title": "Colour theme",
-    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
+    "title": "Գունային թեմա",
+    "description": "Սկզբնականը լռելյայն մութ տեսքն է։ Մյուսները դանդաղ, կենդանի տեսարան են նկարում պատուհանի և ձայնագրության պիլի հետևում։",
     "options": {
-      "prism": "Original",
+      "prism": "Սկզբնական",
       "candy": "Cotton Candy",
       "lagoon": "Blue Lagoon",
       "aero": "Frutiger Aero"

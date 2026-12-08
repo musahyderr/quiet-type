@@ -20,9 +20,9 @@
     "history": "历史记录",
     "debug": "调试",
     "about": "关于",
-    "contribute": "Contribute",
-    "feedback": "Feedback",
-    "download": "Download"
+    "contribute": "参与贡献",
+    "feedback": "反馈",
+    "download": "下载"
   },
   "onboarding": {
     "customModelDescription": "非官方支持",
@@ -300,7 +300,7 @@
     "downloadingLine": "正在下载 {{percent}}%（共 {{total}}）",
     "customLine": "从您的模型文件夹添加，未评级。",
     "legacyLine": "较早下载的版本，未评级。",
-    "languageCount": "{{count}} languages"
+    "languageCount": "{{count}} 种语言"
   },
   "languagePicker": {
     "search": "搜索语言",
@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "检查更新",
-        "description": "自动检查 Quiet Type 的新版本",
+        "description": "每次 Quiet Type 启动时，会向 GitHub 询问一次是否有新版本。只发送应用的版本号，不发送你说的或输入的任何内容。",
         "lockedDescription": "已被系统配置禁用 (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -906,46 +906,46 @@
         }
       },
       "licenses": {
-        "title": "Licences and credits",
+        "title": "许可与致谢",
         "handy": {
-          "title": "Based on Handy",
-          "description": "Open-source app by CJ Pais, MIT licence",
-          "details": "Quiet Type is built on Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, used under the MIT licence. Thank you."
+          "title": "基于 Handy",
+          "description": "CJ Pais 的开源应用，MIT 许可",
+          "details": "Quiet Type 基于 Handy (github.com/cjpais/Handy) 构建，Copyright (c) 2025 CJ Pais，按 MIT 许可使用。谢谢。"
         },
         "models": {
-          "title": "Speech models",
-          "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
+          "title": "语音模型",
+          "description": "下载到你的电脑，离线运行",
+          "details": "NVIDIA 的 Parakeet TDT 0.6B v3（CC-BY-4.0，creativecommons.org/licenses/by/4.0）和 OpenAI 的 Whisper Small（Apache-2.0），从 Quiet Type 自己在 huggingface.co/musahyderr 上的副本下载。语言检测来自 SpeechBrain (VoxLingua107 ECAPA)，Apache-2.0。列表中的其他模型都从 Handy 项目在 huggingface.co/handy-computer 上的副本下载，并保留其作者的许可（CC-BY-4.0、Apache-2.0 或 MIT，见第三方许可）。GGUF 转换由 Handy 项目完成。我们只提供许可允许免费使用的模型。"
         },
         "fonts": {
-          "title": "Fonts",
+          "title": "字体",
           "description": "SIL Open Font License 1.1",
-          "details": "Manrope, Instrument Serif and Noto Sans CJK are used under the SIL Open Font License 1.1."
+          "details": "Manrope、Instrument Serif 和 Noto Sans CJK 按 SIL Open Font License 1.1 使用。"
         },
         "notices": {
-          "title": "Third-party licences",
-          "description": "Every library inside Quiet Type, with its licence text",
-          "show": "Show all licences",
-          "error": "Could not open the licence file."
+          "title": "第三方许可",
+          "description": "Quiet Type 内的每个库及其许可文本",
+          "show": "显示所有许可",
+          "error": "无法打开许可文件。"
         }
       },
       "local": {
-        "title": "100% on this computer",
+        "title": "100% 在这台电脑上",
         "voice": {
-          "title": "Your voice never leaves this computer",
-          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+          "title": "你的声音绝不会离开这台电脑",
+          "body": "语音由运行在你自己处理器上的模型转成文字。你说的任何内容都不会上传。"
         },
         "offline": {
-          "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "title": "断网也能用",
+          "body": "Quiet Type 只在两种情况下联网：从 Hugging Face 下载你选的语音模型，以及启动时到 GitHub 检查新版本（可在上方关闭）。说话和打字从不需要联网。"
         },
         "tracking": {
-          "title": "No account, no tracking",
-          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+          "title": "无需账号，不追踪",
+          "body": "没有需要注册的东西，也没有数据分析。关于你或你的话，什么都不会发送出去。"
         },
         "history": {
-          "title": "Your history stays here, encrypted",
-          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+          "title": "历史记录留在这里，已加密",
+          "body": "以往的听写只保存在这台电脑上，并且已加密，你可以随时在历史记录中删除。"
         }
       }
     }
@@ -965,7 +965,8 @@
     "portableUpdateMessage": "便携版无法自动更新。请通过下方按钮下载适用于你的系统的安装程序，运行后安装到同一文件夹，你的 Data/ 文件夹（设置、模型、录音）会保留在原处。",
     "portableUpdateButton": "下载安装程序",
     "portableUpdateBrowseMessage": "便携版无法自动更新。请从 GitHub Releases 下载适用于你的系统的最新版本，并安装到同一文件夹，你的 Data/ 文件夹（设置、模型、录音）会保留在原处。",
-    "portableUpdateBrowseButton": "打开 GitHub Releases"
+    "portableUpdateBrowseButton": "打开 GitHub Releases",
+    "updateFound": "Quiet Type {{version}} 发布了。点击窗口底部的“有可用更新”即可安装。"
   },
   "whatsNew": {
     "title": "Quiet Type v{{version}} 新功能"
@@ -1053,35 +1054,35 @@
   },
   "pageHeads": {
     "general": {
-      "lead": "Hold the key,",
-      "accent": "speak."
+      "lead": "按住按键，",
+      "accent": "开口说。"
     },
     "history": {
-      "lead": "What you",
-      "accent": "said."
+      "lead": "你",
+      "accent": "说过的话。"
     },
     "models": {
-      "lead": "How it",
-      "accent": "listens."
+      "lead": "它如何",
+      "accent": "聆听。"
     },
     "advanced": {
-      "lead": "The",
-      "accent": "fine print."
+      "lead": "细则",
+      "accent": "小字。"
     },
     "postprocessing": {
-      "lead": "Polish",
-      "accent": "the words."
+      "lead": "润色",
+      "accent": "你的文字。"
     },
     "about": {
-      "lead": "Quiet Type,",
-      "accent": "made in the open."
+      "lead": "Quiet Type，",
+      "accent": "公开透明地制作。"
     }
   },
   "colourTheme": {
-    "title": "Colour theme",
-    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
+    "title": "颜色主题",
+    "description": "“原始”是默认的深色外观。其他主题会在窗口和录音胶囊后面绘出缓慢流动的场景。",
     "options": {
-      "prism": "Original",
+      "prism": "原始",
       "candy": "Cotton Candy",
       "lagoon": "Blue Lagoon",
       "aero": "Frutiger Aero"

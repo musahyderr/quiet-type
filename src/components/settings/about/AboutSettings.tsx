@@ -8,6 +8,7 @@ import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ThemeSelector } from "../ThemeSelector";
 import { ColourThemeSelector } from "../ColourThemeSelector";
 import { LogDirectory } from "../debug";
+import { UpdateChecksToggle } from "../UpdateChecksToggle";
 import { Licenses } from "./Licenses";
 
 /** What "100% local" means, point by point (keys under settings.about.local). */
@@ -45,6 +46,7 @@ export const AboutSettings: React.FC = () => {
           {/* eslint-disable-next-line i18next/no-literal-string */}
           <span className="text-sm font-mono">v{version}</span>
         </SettingContainer>
+        <UpdateChecksToggle descriptionMode="tooltip" grouped={true} />
 
         <AppDataDirectory descriptionMode="tooltip" grouped={true} />
         <LogDirectory grouped={true} />

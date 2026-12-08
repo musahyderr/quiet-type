@@ -44,6 +44,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     (settings?.update_checks_enabled ?? false) && updateChecksLocked === false;
 
   const upToDateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const announcedVersionRef = useRef<string | null>(null);
   const isManualCheckRef = useRef(false);
   const downloadedBytesRef = useRef(0);
   const contentLengthRef = useRef(0);
@@ -89,6 +90,13 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
       if (update) {
         setUpdateAvailable(true);
         setShowUpToDate(false);
+        // A small pop-up once per version, so the footer badge isn't missed.
+        if (announcedVersionRef.current !== update.version) {
+          announcedVersionRef.current = update.version;
+          notify({
+            title: t("footer.updateFound", { version: update.version }),
+          });
+        }
         // Portable installs can't self-update in place — the manual dialog links
         // straight at the matching installer from this manifest instead.
         setPortableInstallerUrl(

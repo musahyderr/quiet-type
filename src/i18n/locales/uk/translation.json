@@ -20,9 +20,9 @@
     "history": "Історія",
     "debug": "Дебаг",
     "about": "Інфо",
-    "contribute": "Contribute",
-    "feedback": "Feedback",
-    "download": "Download"
+    "contribute": "Долучитися",
+    "feedback": "Відгук",
+    "download": "Завантажити"
   },
   "onboarding": {
     "customModelDescription": "Офіційно не підтримується",
@@ -300,7 +300,7 @@
     "downloadingLine": "Завантаження {{percent}}% з {{total}}",
     "customLine": "Додано з вашої папки моделей. Без оцінки.",
     "legacyLine": "Старе завантаження. Без оцінки.",
-    "languageCount": "{{count}} languages"
+    "languageCount": "Мов: {{count}}"
   },
   "languagePicker": {
     "search": "Пошук мов",
@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "Перевірка оновлень",
-        "description": "Автоматично перевіряти наявність нових версій Quiet Type",
+        "description": "Щоразу під час запуску Quiet Type один раз питає GitHub, чи є новіша версія. Надсилається лише версія застосунку. Нічого з того, що ти кажеш чи друкуєш.",
         "lockedDescription": "Вимкнено системною конфігурацією (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -906,46 +906,46 @@
         }
       },
       "licenses": {
-        "title": "Licences and credits",
+        "title": "Ліцензії та подяки",
         "handy": {
-          "title": "Based on Handy",
-          "description": "Open-source app by CJ Pais, MIT licence",
-          "details": "Quiet Type is built on Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, used under the MIT licence. Thank you."
+          "title": "Створено на основі Handy",
+          "description": "Застосунок з відкритим кодом від CJ Pais, ліцензія MIT",
+          "details": "Quiet Type побудовано на Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, використовується за ліцензією MIT. Дякуємо."
         },
         "models": {
-          "title": "Speech models",
-          "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
+          "title": "Моделі мовлення",
+          "description": "Завантажуються на твій комп'ютер і працюють офлайн",
+          "details": "Parakeet TDT 0.6B v3 від NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), і Whisper Small від OpenAI, Apache-2.0, завантажуються з власних копій Quiet Type на huggingface.co/musahyderr. Визначення мови зроблено SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Усі інші моделі зі списку завантажуються з копій проєкту Handy на huggingface.co/handy-computer і зберігають ліцензію свого автора (CC-BY-4.0, Apache-2.0 або MIT; див. Ліцензії третіх сторін). Перетворення в GGUF зробив проєкт Handy. Ми пропонуємо лише моделі, ліцензія яких дозволяє безкоштовне використання."
         },
         "fonts": {
-          "title": "Fonts",
+          "title": "Шрифти",
           "description": "SIL Open Font License 1.1",
-          "details": "Manrope, Instrument Serif and Noto Sans CJK are used under the SIL Open Font License 1.1."
+          "details": "Manrope, Instrument Serif і Noto Sans CJK використовуються за ліцензією SIL Open Font License 1.1."
         },
         "notices": {
-          "title": "Third-party licences",
-          "description": "Every library inside Quiet Type, with its licence text",
-          "show": "Show all licences",
-          "error": "Could not open the licence file."
+          "title": "Ліцензії третіх сторін",
+          "description": "Кожна бібліотека всередині Quiet Type з текстом її ліцензії",
+          "show": "Показати всі ліцензії",
+          "error": "Не вдалося відкрити файл ліцензії."
         }
       },
       "local": {
-        "title": "100% on this computer",
+        "title": "100% на цьому комп'ютері",
         "voice": {
-          "title": "Your voice never leaves this computer",
-          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+          "title": "Твій голос ніколи не залишає цей комп'ютер",
+          "body": "Мовлення перетворює на текст модель, що працює на твоєму власному процесорі. Нічого з сказаного не завантажується."
         },
         "offline": {
-          "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "title": "Працює без інтернету",
+          "body": "Quiet Type виходить в інтернет лише щоб завантажити вибрану тобою модель мовлення з Hugging Face і під час запуску перевірити на GitHub нову версію (це можна вимкнути вище). Для мовлення і набору тексту інтернет не потрібен."
         },
         "tracking": {
-          "title": "No account, no tracking",
-          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+          "title": "Без акаунта і стеження",
+          "body": "Реєструватися не потрібно, аналітики немає. Нічого про тебе і твої слова нікуди не надсилається."
         },
         "history": {
-          "title": "Your history stays here, encrypted",
-          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+          "title": "Історія лишається тут, зашифрованою",
+          "body": "Попередні диктування зберігаються лише на цьому комп'ютері, у зашифрованому вигляді, і ти можеш видалити їх будь-коли в Історії."
         }
       }
     }
@@ -965,7 +965,8 @@
     "portableUpdateMessage": "Портативні встановлення не можна оновити автоматично. Завантажте нижче інсталятор для вашої системи, запустіть його та встановіть у ту саму теку — ваша тека Data/ (налаштування, моделі, записи) залишиться на місці.",
     "portableUpdateButton": "Завантажити інсталятор",
     "portableUpdateBrowseMessage": "Портативні встановлення не можна оновити автоматично. Завантажте найновішу версію для вашої системи зі сторінки GitHub Releases та встановіть її в ту саму теку — ваша тека Data/ (налаштування, моделі, записи) залишиться на місці.",
-    "portableUpdateBrowseButton": "Відкрити GitHub Releases"
+    "portableUpdateBrowseButton": "Відкрити GitHub Releases",
+    "updateFound": "Вийшла Quiet Type {{version}}. Натисни «Доступне оновлення» внизу вікна, щоб встановити."
   },
   "whatsNew": {
     "title": "Нове в Quiet Type v{{version}}"
@@ -1053,35 +1054,35 @@
   },
   "pageHeads": {
     "general": {
-      "lead": "Hold the key,",
-      "accent": "speak."
+      "lead": "Затисни клавішу,",
+      "accent": "говори."
     },
     "history": {
-      "lead": "What you",
-      "accent": "said."
+      "lead": "Що ти",
+      "accent": "сказав."
     },
     "models": {
-      "lead": "How it",
-      "accent": "listens."
+      "lead": "Як він",
+      "accent": "слухає."
     },
     "advanced": {
-      "lead": "The",
-      "accent": "fine print."
+      "lead": "Дрібний",
+      "accent": "шрифт."
     },
     "postprocessing": {
-      "lead": "Polish",
-      "accent": "the words."
+      "lead": "Відшліфуй",
+      "accent": "слова."
     },
     "about": {
       "lead": "Quiet Type,",
-      "accent": "made in the open."
+      "accent": "створено відкрито."
     }
   },
   "colourTheme": {
-    "title": "Colour theme",
-    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
+    "title": "Кольорова тема",
+    "description": "Оригінальна — темний вигляд за замовчуванням. Решта малюють повільну живу сцену за вікном і плашкою запису.",
     "options": {
-      "prism": "Original",
+      "prism": "Оригінальна",
       "candy": "Cotton Candy",
       "lagoon": "Blue Lagoon",
       "aero": "Frutiger Aero"

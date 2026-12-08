@@ -20,9 +20,9 @@
     "history": "Lịch sử",
     "debug": "Gỡ lỗi",
     "about": "Giới thiệu",
-    "contribute": "Contribute",
-    "feedback": "Feedback",
-    "download": "Download"
+    "contribute": "Đóng góp",
+    "feedback": "Phản hồi",
+    "download": "Tải xuống"
   },
   "onboarding": {
     "customModelDescription": "Không được hỗ trợ chính thức",
@@ -300,7 +300,7 @@
     "downloadingLine": "Đang tải xuống {{percent}}% của {{total}}",
     "customLine": "Được thêm từ thư mục mô hình của bạn. Không xếp hạng.",
     "legacyLine": "Một bản tải xuống cũ. Không xếp hạng.",
-    "languageCount": "{{count}} languages"
+    "languageCount": "{{count}} ngôn ngữ"
   },
   "languagePicker": {
     "search": "Tìm kiếm ngôn ngữ",
@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "Kiểm tra cập nhật",
-        "description": "Tự động kiểm tra phiên bản mới của Quiet Type",
+        "description": "Mỗi lần Quiet Type khởi động, nó hỏi GitHub một lần xem có phiên bản mới hơn không. Chỉ có phiên bản của ứng dụng được gửi đi. Không có gì bạn nói hay gõ.",
         "lockedDescription": "Đã bị vô hiệu hóa bởi cấu hình hệ thống (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -906,46 +906,46 @@
         }
       },
       "licenses": {
-        "title": "Licences and credits",
+        "title": "Giấy phép và ghi công",
         "handy": {
-          "title": "Based on Handy",
-          "description": "Open-source app by CJ Pais, MIT licence",
-          "details": "Quiet Type is built on Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, used under the MIT licence. Thank you."
+          "title": "Dựa trên Handy",
+          "description": "Ứng dụng mã nguồn mở của CJ Pais, giấy phép MIT",
+          "details": "Quiet Type được xây dựng trên Handy (github.com/cjpais/Handy), Copyright (c) 2025 CJ Pais, dùng theo giấy phép MIT. Cảm ơn bạn."
         },
         "models": {
-          "title": "Speech models",
-          "description": "Downloaded to your computer; they run offline",
-          "details": "Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), and Whisper Small by OpenAI, Apache-2.0, download from Quiet Type's own copies at huggingface.co/musahyderr. Language detection by SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Every other model in the list downloads from the Handy project's copies at huggingface.co/handy-computer and keeps its maker's licence (CC-BY-4.0, Apache-2.0 or MIT; see Third-party licences). The GGUF conversions are by the Handy project. Only models whose licence allows free use are offered."
+          "title": "Mô hình giọng nói",
+          "description": "Được tải về máy tính của bạn và chạy ngoại tuyến",
+          "details": "Parakeet TDT 0.6B v3 của NVIDIA, CC-BY-4.0 (creativecommons.org/licenses/by/4.0), và Whisper Small của OpenAI, Apache-2.0, được tải từ bản sao riêng của Quiet Type tại huggingface.co/musahyderr. Phần nhận diện ngôn ngữ là của SpeechBrain (VoxLingua107 ECAPA), Apache-2.0. Mọi mô hình khác trong danh sách được tải từ bản sao của dự án Handy tại huggingface.co/handy-computer và giữ giấy phép của tác giả (CC-BY-4.0, Apache-2.0 hoặc MIT; xem Giấy phép bên thứ ba). Các bản chuyển đổi GGUF là của dự án Handy. Chỉ những mô hình có giấy phép cho dùng miễn phí mới được cung cấp."
         },
         "fonts": {
-          "title": "Fonts",
+          "title": "Phông chữ",
           "description": "SIL Open Font License 1.1",
-          "details": "Manrope, Instrument Serif and Noto Sans CJK are used under the SIL Open Font License 1.1."
+          "details": "Manrope, Instrument Serif và Noto Sans CJK được dùng theo SIL Open Font License 1.1."
         },
         "notices": {
-          "title": "Third-party licences",
-          "description": "Every library inside Quiet Type, with its licence text",
-          "show": "Show all licences",
-          "error": "Could not open the licence file."
+          "title": "Giấy phép bên thứ ba",
+          "description": "Mọi thư viện bên trong Quiet Type, kèm nội dung giấy phép",
+          "show": "Hiện tất cả giấy phép",
+          "error": "Không mở được tệp giấy phép."
         }
       },
       "local": {
-        "title": "100% on this computer",
+        "title": "100% ngay trên máy này",
         "voice": {
-          "title": "Your voice never leaves this computer",
-          "body": "Speech is turned into text by a model running on your own processor. Nothing you say is uploaded."
+          "title": "Giọng nói của bạn không bao giờ rời khỏi máy này",
+          "body": "Giọng nói được chuyển thành văn bản bởi một mô hình chạy trên bộ xử lý của chính bạn. Không có gì bạn nói bị tải lên."
         },
         "offline": {
-          "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "title": "Vẫn chạy khi tắt internet",
+          "body": "Quiet Type chỉ lên mạng để tải mô hình giọng nói bạn chọn từ Hugging Face, và để kiểm tra GitHub xem có phiên bản mới khi khởi động (bạn có thể tắt ở trên). Nói và gõ không bao giờ cần internet."
         },
         "tracking": {
-          "title": "No account, no tracking",
-          "body": "There is nothing to sign up for, and no analytics. Nothing about you or your words is sent anywhere."
+          "title": "Không tài khoản, không theo dõi",
+          "body": "Không có gì để đăng ký, và không có phân tích. Không có gì về bạn hay lời bạn nói được gửi đi đâu cả."
         },
         "history": {
-          "title": "Your history stays here, encrypted",
-          "body": "Past dictations are saved only on this computer, encrypted, and you can delete them at any time in History."
+          "title": "Lịch sử của bạn ở lại đây, đã mã hóa",
+          "body": "Các lần đọc chính tả trước chỉ được lưu trên máy này, đã mã hóa, và bạn có thể xóa bất cứ lúc nào trong Lịch sử."
         }
       }
     }
@@ -965,7 +965,8 @@
     "portableUpdateMessage": "Bản cài đặt di động không thể cập nhật tự động. Hãy tải trình cài đặt phù hợp với hệ thống của bạn bên dưới, chạy nó và cài vào cùng thư mục — thư mục Data/ (cài đặt, mô hình, bản ghi) của bạn được giữ nguyên.",
     "portableUpdateButton": "Tải trình cài đặt",
     "portableUpdateBrowseMessage": "Bản cài đặt di động không thể cập nhật tự động. Hãy tải phiên bản mới nhất phù hợp với hệ thống của bạn từ GitHub Releases và cài vào cùng thư mục — thư mục Data/ (cài đặt, mô hình, bản ghi) của bạn được giữ nguyên.",
-    "portableUpdateBrowseButton": "Mở GitHub Releases"
+    "portableUpdateBrowseButton": "Mở GitHub Releases",
+    "updateFound": "Quiet Type {{version}} đã ra mắt. Bấm Có bản cập nhật ở cuối cửa sổ để cài đặt."
   },
   "whatsNew": {
     "title": "Điểm mới trong Quiet Type v{{version}}"
@@ -1053,35 +1054,35 @@
   },
   "pageHeads": {
     "general": {
-      "lead": "Hold the key,",
-      "accent": "speak."
+      "lead": "Giữ phím,",
+      "accent": "rồi nói."
     },
     "history": {
-      "lead": "What you",
-      "accent": "said."
+      "lead": "Điều bạn",
+      "accent": "đã nói."
     },
     "models": {
-      "lead": "How it",
-      "accent": "listens."
+      "lead": "Cách nó",
+      "accent": "lắng nghe."
     },
     "advanced": {
-      "lead": "The",
-      "accent": "fine print."
+      "lead": "Những dòng",
+      "accent": "chữ nhỏ."
     },
     "postprocessing": {
-      "lead": "Polish",
-      "accent": "the words."
+      "lead": "Trau chuốt",
+      "accent": "từng lời."
     },
     "about": {
       "lead": "Quiet Type,",
-      "accent": "made in the open."
+      "accent": "làm công khai."
     }
   },
   "colourTheme": {
-    "title": "Colour theme",
-    "description": "Original is the default dark look. The others paint a slow, living scene behind the window and the recording pill.",
+    "title": "Chủ đề màu",
+    "description": "Gốc là giao diện tối mặc định. Các chủ đề khác vẽ một khung cảnh chậm rãi, sống động phía sau cửa sổ và thanh ghi âm.",
     "options": {
-      "prism": "Original",
+      "prism": "Gốc",
       "candy": "Cotton Candy",
       "lagoon": "Blue Lagoon",
       "aero": "Frutiger Aero"

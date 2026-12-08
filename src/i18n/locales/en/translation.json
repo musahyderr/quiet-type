@@ -748,7 +748,7 @@
       },
       "updateChecks": {
         "label": "Check for Updates",
-        "description": "Automatically check for new versions of Quiet Type",
+        "description": "Once each time Quiet Type starts, ask GitHub whether there is a newer version. Only the app's version is sent. Nothing you say or type.",
         "lockedDescription": "Disabled by system configuration (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -937,7 +937,7 @@
         },
         "offline": {
           "title": "Works with the internet off",
-          "body": "Quiet Type goes online only when you choose to download a speech model, from Hugging Face. After that it never needs the internet."
+          "body": "Quiet Type goes online only to download a speech model you pick, from Hugging Face, and to check GitHub for a new version when it starts (you can turn that off above). Speaking and typing never need the internet."
         },
         "tracking": {
           "title": "No account, no tracking",
@@ -959,6 +959,7 @@
     "installing": "Installing...",
     "preparing": "Preparing...",
     "checkForUpdates": "Check for updates",
+    "updateFound": "Quiet Type {{version}} is out. Click Update available at the bottom of the window to install it.",
     "updateCheckFailed": "Couldn't check for updates. Check your internet connection.",
     "updateInstallFailed": "Couldn't install the update. Try again later.",
     "portableUpdateTitle": "Manual update required",
