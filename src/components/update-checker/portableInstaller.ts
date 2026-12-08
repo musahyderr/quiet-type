@@ -37,5 +37,26 @@ export function resolvePortableInstallerUrl(
   if (!entry || typeof entry !== "object") return PORTABLE_RELEASES_URL;
 
   const url = (entry as Record<string, unknown>).url;
-  return typeof url === "string" ? url : PORTABLE_RELEASES_URL;
+  return typeof url === "string" && isOwnReleaseAsset(url)
+    ? url
+    : PORTABLE_RELEASES_URL;
+}
+
+// The manifest isn't signature-checked until the updater has a key, so only
+// follow links to this repo's own release downloads over https.
+const RELEASE_PATH = "/musahyderr/quiet-type/releases/download/";
+
+function isOwnReleaseAsset(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === "https:" &&
+      u.host === "github.com" &&
+      !u.username &&
+      !u.password &&
+      u.pathname.startsWith(RELEASE_PATH)
+    );
+  } catch {
+    return false;
+  }
 }
