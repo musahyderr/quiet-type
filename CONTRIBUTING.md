@@ -1,322 +1,88 @@
 # Contributing to Quiet Type
 
-Thank you for your interest in contributing to Quiet Type! This guide will help you get started with contributing to this open source speech-to-text application.
+Thanks for wanting to help. Quiet Type is free, open-source voice typing that runs on your own
+computer. It's maintained by one person, so small, focused help goes a long way.
 
-## ⚠️ Feature Freeze
+## Ways to help
 
-**Quiet Type is currently undergoing a feature freeze.** If you are submitting a PR which is a new feature that the community has not asked for, it will be rejected. If the community has asked for it, or you have explicitly gathered support, it may still be considered.
+- **Report a bug.** Open an issue with the [bug report form](https://github.com/musahyderr/quiet-type/issues/new?template=bug_report.md).
+- **Suggest an idea.** Open an issue with the [idea form](https://github.com/musahyderr/quiet-type/issues/new?template=feature_request.md).
+  Say what you were trying to do and what got in the way.
+- **Improve a translation.** See [CONTRIBUTING_TRANSLATIONS.md](CONTRIBUTING_TRANSLATIONS.md).
+  The app speaks 29 languages, and native speakers checking them helps most.
+- **Fix something.** Bug fixes are the most welcome code changes. For a bigger change or a new
+  feature, open an issue first so we can agree on it before you spend time on code.
+- **Send feedback** by email: [musahyder7@gmail.com](mailto:musahyder7@gmail.com?subject=Quiet%20Type%20feedback).
 
-**Bug fixes are the top priority.** There are 60+ issues to fix. Please focus your contributions on fixing bugs and improving stability.
+## What Quiet Type stands for
 
-## 📖 Philosophy
+Every change should keep these true:
 
-Quiet Type aims to be the most forkable speech-to-text app. The goal is to create both a useful tool and a foundation for others to build upon—a well-patterned, simple codebase that serves the community. We prioritize:
+- **Your voice stays on your computer.** Speech is never sent anywhere. The only network
+  requests are model downloads and the update check, both listed in
+  [security/network-allowlist.json](security/network-allowlist.json).
+- **No account and no tracking.**
+- **Simple to use.** Fewer settings that do the right thing beat many switches.
+- **Simple code.** Clear and easy to follow, over clever.
 
-- **Simplicity**: Clear, maintainable code over clever solutions
-- **Extensibility**: Make it easy for others to fork and customize
-- **Privacy**: Keep everything local and offline
-- **Accessibility**: Free tooling that belongs in everyone's hands
+## Reporting a bug
 
-## 🚀 Getting Started
+Search the [open and closed issues](https://github.com/musahyderr/quiet-type/issues?q=is%3Aissue) first. Then include:
 
-### Prerequisites
+- the Quiet Type version (Settings → About)
+- your Windows version, processor and graphics card
+- what you did, what you expected, and what happened instead
+- screenshots, and the log files if you can (press Ctrl+Shift+D to show the Debug page, which has a Log files link)
 
-Before you begin, ensure you have the following installed:
+## Building it yourself
 
-- [Rust](https://rustup.rs/) (latest stable)
-- [Bun](https://bun.sh/) package manager
-- Platform-specific build tools (see [BUILD.md](BUILD.md))
-
-### Setting Up Your Development Environment
-
-1. **Fork the repository** on GitHub
-
-2. **Clone your fork**:
-
-   ```bash
-   git clone git@github.com:YOUR_USERNAME/Quiet Type.git
-   cd Quiet Type
-   ```
-
-3. **Add upstream remote**:
-
-   ```bash
-   git remote add upstream git@github.com:musahyderr/quiet-type.git
-   ```
-
-4. **Install dependencies**:
-
-   ```bash
-   bun install
-   ```
-
-5. **Download required models**:
-
-   ```bash
-   mkdir -p src-tauri/resources/models
-   curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf
-   ```
-
-6. **Run in development mode**:
-   ```bash
-   bun run tauri dev
-   # On macOS if you encounter cmake errors:
-   CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
-   ```
-
-For detailed platform-specific setup instructions, see [BUILD.md](BUILD.md).
-
-### Understanding the Codebase
-
-Quiet Type follows a clean architecture pattern:
-
-**Backend (Rust - `src-tauri/src/`):**
-
-- `lib.rs` - Main application entry point with Tauri setup
-- `managers/` - Core business logic (audio, model, transcription)
-- `audio_toolkit/` - Low-level audio processing (recording, VAD)
-- `commands/` - Tauri command handlers for frontend communication
-- `shortcut.rs` - Global keyboard shortcut handling
-- `settings.rs` - Application settings management
-
-**Frontend (React/TypeScript - `src/`):**
-
-- `App.tsx` - Main application component
-- `components/` - React UI components
-- `hooks/` - Reusable React hooks
-- `lib/types.ts` - Shared TypeScript types
-
-For more details, see the Architecture section in [README.md](README.md) or [AGENTS.md](AGENTS.md).
-
-## 🐛 Reporting Bugs
-
-### Before Submitting a Bug Report
-
-1. **Search existing issues** at [github.com/musahyderr/quiet-type/issues](https://github.com/musahyderr/quiet-type/issues)
-2. **Check discussions** at [github.com/musahyderr/quiet-type/discussions](https://github.com/musahyderr/quiet-type/discussions)
-3. **Try the latest release** to see if the issue has been fixed
-4. **Enable debug mode** (`Cmd/Ctrl+Shift+D`) to gather diagnostic information
-
-### Submitting a Bug Report
-
-When creating a bug report, please include:
-
-**System Information:**
-
-- App version (found in settings or about section)
-- Operating System (e.g., macOS 14.1, Windows 11, Ubuntu 22.04)
-- CPU (e.g., Apple M2, Intel i7-12700K, AMD Ryzen 7 5800X)
-- GPU (e.g., Apple M2 GPU, NVIDIA RTX 4080, Intel UHD Graphics)
-
-**Bug Details:**
-
-- Clear description of the bug
-- Steps to reproduce
-- Expected behavior
-- Actual behavior
-- Screenshots or logs if applicable
-- Information from debug mode if relevant
-
-Use the [Bug Report template](.github/ISSUE_TEMPLATE/bug_report.md) when creating an issue.
-
-## 💡 Suggesting Features
-
-We use GitHub Discussions for feature requests rather than issues. This keeps issues focused on bugs and actionable tasks while allowing more open-ended conversations about features.
-
-### Before Suggesting a Feature
-
-1. **Search existing discussions** at [github.com/musahyderr/quiet-type/discussions](https://github.com/musahyderr/quiet-type/discussions)
-2. **Check common feature requests**:
-   - [Post-processing / Editing Transcripts](https://github.com/musahyderr/quiet-type/discussions/168)
-   - [Keyboard Shortcuts / Hotkeys](https://github.com/musahyderr/quiet-type/discussions/211)
-
-### Submitting a Feature Request
-
-1. Go to [Discussions](https://github.com/musahyderr/quiet-type/discussions)
-2. Click "New discussion"
-3. Choose the appropriate category (Ideas, Feature Requests, etc.)
-4. Describe your feature idea including:
-   - The problem you're trying to solve
-   - Your proposed solution
-   - Any alternatives you've considered
-   - How it fits with Quiet Type's philosophy
-
-## 🔧 Making Code Contributions
-
-### Before You Start
-
-**This is critical:** Before writing any code, please do the following:
-
-1. **Search existing issues and PRs** - Check both open AND closed issues and pull requests. Someone may have already addressed this, or there may be a reason it was closed.
-   - [Open issues](https://github.com/musahyderr/quiet-type/issues)
-   - [Closed issues](https://github.com/musahyderr/quiet-type/issues?q=is%3Aissue+is%3Aclosed)
-   - [Open PRs](https://github.com/musahyderr/quiet-type/pulls)
-   - [Closed PRs](https://github.com/musahyderr/quiet-type/pulls?q=is%3Apr+is%3Aclosed)
-
-2. **If something was previously closed** - If you want to revisit a closed issue or PR, you need to:
-   - Provide a strong argument for why it should be reconsidered
-   - Gather community feedback first via [Discussions](https://github.com/musahyderr/quiet-type/discussions)
-   - Link to that discussion in your PR
-
-3. **Get community feedback for features** - PRs with demonstrated community interest are **much more likely to be merged**. Start a discussion, get feedback, and link to it in your PR. This helps ensure Quiet Type stays focused and useful for the most people without becoming bloated.
-
-Community feedback is essential to keeping Quiet Type the best it can be for everyone. It helps prioritize what matters most and prevents feature creep.
-
-### Development Workflow
-
-1. **Create a feature branch**:
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   # or
-   git checkout -b fix/your-bug-fix
-   ```
-
-2. **Make your changes**:
-   - Write clean, maintainable code
-   - Follow existing code style and patterns
-   - Add comments for complex logic
-   - Keep commits focused and atomic
-
-3. **Test thoroughly**:
-   - Test on your target platform(s)
-   - Verify existing functionality still works
-   - Test edge cases and error conditions
-   - Use debug mode to verify audio/transcription behavior
-
-4. **Commit your changes**:
-
-   ```bash
-   git add .
-   git commit -m "feat: add your feature description"
-   # or
-   git commit -m "fix: describe the bug fix"
-   ```
-
-   Use conventional commit messages:
-   - `feat:` for new features
-   - `fix:` for bug fixes
-   - `docs:` for documentation changes
-   - `refactor:` for code refactoring
-   - `test:` for test additions/changes
-   - `chore:` for maintenance tasks
-
-5. **Keep your fork updated**:
-
-   ```bash
-   git fetch upstream
-   git rebase upstream/main
-   ```
-
-6. **Push to your fork**:
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-7. **Create a Pull Request**:
-   - Go to the [Quiet Type repository](https://github.com/musahyderr/quiet-type)
-   - Click "New Pull Request"
-   - Select your fork and branch
-   - Fill out the PR template completely, including:
-     - Clear description of changes
-     - Links to related issues or discussions
-     - **Community feedback** (especially important for features)
-     - How you tested the changes
-     - Screenshots/videos if applicable
-     - Breaking changes (if any)
-
-   **Remember:** PRs with community support are prioritized. If you haven't already, start a [discussion](https://github.com/musahyderr/quiet-type/discussions) to gather feedback before or alongside your PR. It is not explicitly required to gather feedback, but it certainly helps your PR get merged faster.
-
-### AI Assistance Disclosure
-
-**AI-assisted PRs are welcome!** Use whatever tools help you contribute, just be upfront about it.
-
-In your PR description, please include:
-
-- Whether AI was used (yes/no)
-- Which tools were used (e.g., "Claude Code", "GitHub Copilot", "ChatGPT")
-- How extensively it was used (e.g., "generated boilerplate", "helped debug", "wrote most of the code")
-
-### Code Style Guidelines
-
-**Rust:**
-
-- Follow standard Rust formatting (`cargo fmt`)
-- Run `cargo clippy` and address warnings
-- Use descriptive variable and function names
-- Add doc comments for public APIs
-- Handle errors explicitly (avoid unwrap in production code)
-
-**TypeScript/React:**
-
-- Use TypeScript strictly, avoid `any` types
-- Follow React hooks best practices
-- Use functional components
-- Keep components small and focused
-- Use Tailwind CSS for styling
-
-**General:**
-
-- Write self-documenting code
-- Add comments for non-obvious logic
-- Keep functions small and single-purpose
-- Prioritize readability over cleverness
-
-### Testing Your Changes
-
-**Manual Testing:**
-
-- Run the app in development mode: `bun run tauri dev`
-- Test your changes with debug mode enabled
-- Verify on multiple platforms if possible
-- Test with different audio devices
-- Try various transcription scenarios
-
-**Building for Production:**
+You need [Rust](https://rustup.rs/) (latest stable), [Bun](https://bun.sh/), and the
+platform tools listed in [BUILD.md](BUILD.md). On Windows that's the Visual Studio Build
+Tools with the C++ workload and CMake.
 
 ```bash
-bun run tauri build
+git clone https://github.com/YOUR_USERNAME/quiet-type.git
+cd quiet-type
+bun install
+
+# The voice-detection model the app needs to start
+mkdir -p src-tauri/resources/models
+curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf
+
+bun run tauri dev      # run it
+bun run tauri build    # make an installer
 ```
 
-Test the production build to ensure it works as expected.
+[AGENTS.md](AGENTS.md) explains how the code is laid out: the Rust side in `src-tauri/src/`
+and the React side in `src/`.
 
-## 📝 Documentation Contributions
+## Sending a pull request
 
-Documentation improvements are highly valued! You can contribute by:
+1. Fork the repository and make a branch: `fix/short-name` or `feat/short-name`.
+2. Keep it to **one fix or feature** per pull request.
+3. Before you commit, run:
+   ```bash
+   bun run lint
+   bun run format
+   bun run check:translations
+   cd src-tauri && cargo clippy && cargo test
+   ```
+4. Every piece of text people see goes through translations
+   (`src/i18n/locales/en/translation.json`), never typed straight into a component.
+5. Use [conventional commit](https://www.conventionalcommits.org/) messages (`fix:`, `feat:`,
+   `docs:`, `refactor:`, `chore:`), and say _why_ the change is needed.
+6. Open the pull request and fill in the template. Automated reviews (CodeRabbit) may leave
+   comments. They're suggestions, and a person makes the final call.
 
-- Improving README.md, BUILD.md, or this CONTRIBUTING.md
-- Adding code comments and doc comments
-- Creating tutorials or guides
-- Improving error messages
-- Updating the project website content
+**AI tools are welcome.** Say in the pull request which ones you used and how much. Write the
+description yourself, in your own words.
 
-## 🤝 Community Guidelines
+## Security problems
 
-- **Be respectful and inclusive** - We welcome contributors of all skill levels
-- **Be patient** - This is maintained by a small team, responses may take time
-- **Be constructive** - Focus on solutions and improvements
-- **Be collaborative** - Help others and share knowledge
-- **Search first** - Check existing issues/discussions before creating new ones
+Please don't open a public issue for a security hole. Email
+[musahyder7@gmail.com](mailto:musahyder7@gmail.com?subject=Quiet%20Type%20security) instead.
 
-## 🎯 Good First Issues
+## Credit and license
 
-Look for issues labeled `good first issue` or `help wanted` if you're new to the project. These are typically:
-
-- Well-defined and scoped
-- Good for learning the codebase
-- Mentor support available
-
-## 📞 Getting Help
-
-- **Discord**: Join our [Discord community](https://discord.com/invite/WVBeWsNXK4)
-- **Discussions**: Ask questions in [GitHub Discussions](https://github.com/musahyderr/quiet-type/discussions)
-- **Email**: Reach out at [the issues page on GitHub](mailto:the issues page on GitHub)
-
-## 📜 License
-
-By contributing to Quiet Type, you agree that your contributions will be licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-**Thank you for contributing to Quiet Type!** Your efforts help make speech-to-text technology more accessible, private, and extensible for everyone.
+Quiet Type is built on [Handy](https://github.com/cjpais/Handy) by CJ Pais, and we're grateful
+for it. By contributing, you agree that your work is shared under the [MIT License](LICENSE).
