@@ -4,11 +4,7 @@ import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
 import type { OverlayPosition, OverlayStyle } from "@/bindings";
-import {
-  getQtDesign,
-  setQtDesign,
-  type QtDesign,
-} from "@/overlay/qtDesign";
+import { getQtDesign, setQtDesign, type QtDesign } from "@/overlay/qtDesign";
 
 interface ShowOverlayProps {
   descriptionMode?: "inline" | "tooltip";
@@ -20,8 +16,7 @@ export const ShowOverlay: React.FC<ShowOverlayProps> = React.memo(
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     // Quiet Type: pill design, stored where the overlay window reads it.
-    const [qtDesign, setQtDesignState] =
-      React.useState<QtDesign>(getQtDesign);
+    const [qtDesign, setQtDesignState] = React.useState<QtDesign>(getQtDesign);
 
     const styleOptions = [
       {
