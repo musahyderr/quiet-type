@@ -363,9 +363,61 @@ body {
 /* The wordmark comes alive under the pointer: the Q hops, squashes as it lands
    and wobbles to rest, and a small wave runs through "uiet type". */
 .qt-wordmark-q {
+  position: relative;
   display: inline-block;
   transform-origin: 50% 90%;
   filter: drop-shadow(0 0 0 transparent);
+  animation: qt-q-breathe 5.6s ease-in-out infinite;
+}
+/* A soft glow in the theme's colours that blends in behind the Q on hover and
+   slowly turns, so the mark looks lit from inside. */
+.qt-wordmark-q::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--qt-a-general, #ec8070),
+    var(--qt-a-models, #8e68de),
+    #5cc4b0,
+    #ecba68,
+    var(--qt-a-general, #ec8070)
+  );
+  filter: blur(10px);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 420ms ease,
+    transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.qt-wordmark:hover .qt-wordmark-q::before {
+  opacity: 0.42;
+  transform: scale(1);
+  animation: qt-q-halo 4s linear infinite;
+}
+.qt-wordmark:active .qt-wordmark-q img {
+  transform: scale(0.88, 0.92);
+  transition: transform 90ms ease;
+}
+.qt-wordmark-q img {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes qt-q-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-0.6px) scale(1.025);
+  }
+}
+@keyframes qt-q-halo {
+  to {
+    rotate: 360deg;
+  }
 }
 .qt-wordmark-tail > span {
   display: inline-block;
@@ -418,7 +470,9 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .qt-wordmark-q,
   .qt-wordmark:hover .qt-wordmark-q,
+  .qt-wordmark:hover .qt-wordmark-q::before,
   .qt-wordmark:hover .qt-wordmark-tail > span {
     animation: none;
   }
