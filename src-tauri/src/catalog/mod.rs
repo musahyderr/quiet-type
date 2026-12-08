@@ -773,7 +773,11 @@ mod tests {
 
     #[test]
     fn the_frontend_offers_the_same_hosted_models() {
-        let ts = include_str!("../../../src/lib/models/hosted.ts");
+        // Prettier may wrap a long entry onto two lines, so compare with whitespace collapsed.
+        let ts = include_str!("../../../src/lib/models/hosted.ts")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
         for m in transcription_models() {
             let pair = format!("\"{}\": \"{}\"", m.id, m.repository);
             assert!(ts.contains(&pair), "hosted.ts is missing {pair}");
