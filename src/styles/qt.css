@@ -359,3 +359,89 @@ body {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
+
+/* The wordmark comes alive under the pointer: the Q hops, squashes as it lands
+   and wobbles to rest, and a small wave runs through "uiet type". */
+.qt-wordmark-q {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 0 0 transparent);
+}
+.qt-wordmark-tail > span {
+  display: inline-block;
+}
+.qt-wordmark:hover .qt-wordmark-q {
+  animation: qt-q-hop 900ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+.qt-wordmark:hover .qt-wordmark-tail > span {
+  animation: qt-letter-wave 520ms ease-out both;
+  animation-delay: calc(140ms + var(--i) * 32ms);
+}
+@keyframes qt-q-hop {
+  0% {
+    transform: translateY(0) scale(1, 1) rotate(0);
+  }
+  16% {
+    transform: translateY(1px) scale(1.12, 0.86) rotate(0);
+  }
+  38% {
+    transform: translateY(-7px) scale(0.92, 1.1) rotate(-8deg);
+    filter: drop-shadow(
+      0 4px 6px color-mix(in srgb, var(--qt-a-models, #8e68de) 55%, transparent)
+    );
+  }
+  56% {
+    transform: translateY(0) scale(1.14, 0.88) rotate(4deg);
+  }
+  70% {
+    transform: translateY(-2px) scale(0.97, 1.04) rotate(-3deg);
+  }
+  84% {
+    transform: translateY(0) scale(1.02, 0.98) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0);
+  }
+}
+@keyframes qt-letter-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-3px);
+    color: color-mix(
+      in srgb,
+      var(--qt-a-general, #ec8070) 70%,
+      var(--color-text)
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qt-wordmark:hover .qt-wordmark-q,
+  .qt-wordmark:hover .qt-wordmark-tail > span {
+    animation: none;
+  }
+}
+
+/* With a scene, the frosted sheet fades into it at the top and bottom of the
+   scroll area instead of being cut off in a straight line by the status bar. */
+[data-qt-scene] .qt-scroll {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 14px,
+    #000 calc(100% - 30px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 14px,
+    #000 calc(100% - 30px),
+    transparent 100%
+  );
+}
+[data-qt-scene] .qt-page {
+  border-radius: 22px;
+}

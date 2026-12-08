@@ -1,5 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import SceneBackground from "../qt/SceneBackground";
+import "./qtOnboarding.css";
 
 interface OnboardingShellProps {
   /** Where this screen is in the flow; no dashes on a standalone screen. */
@@ -16,7 +18,7 @@ interface OnboardingShellProps {
   primary?: React.ReactNode;
 }
 
-/** Frame for every onboarding screen: progress dashes, screen, footer. */
+/** Frame for every onboarding screen: progress dots, screen, footer. */
 export const OnboardingShell: React.FC<OnboardingShellProps> = ({
   progress,
   pill,
@@ -33,9 +35,10 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
       data-onboarding=""
       className="h-screen w-full flex overflow-hidden bg-background select-none cursor-default"
     >
+      <SceneBackground fallback="candy" />
       {/* Disabled buttons go neutral so the only pink one is the next step.
           The column is capped so a long row truncates instead of widening. */}
-      <div className="relative m-auto grid h-[600px] w-[720px] shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[48px_1fr_76px] font-ui text-body leading-[1.6] text-text antialiased [&_button:disabled]:border-line [&_button:disabled]:bg-wash [&_button:disabled]:text-ink-3 [&_button:disabled]:opacity-100">
+      <div className="qt-ob-card relative m-auto grid h-[600px] w-[720px] shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[48px_1fr_76px] font-ui text-body leading-[1.6] text-text antialiased [&_button:disabled]:border-line [&_button:disabled]:bg-wash [&_button:disabled]:text-ink-3 [&_button:disabled]:opacity-100">
         <div className="relative flex items-center justify-between ps-[28px] pe-[20px]">
           {progress ? (
             <div
@@ -49,12 +52,12 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
               {Array.from({ length: progress.count }, (_, i) => (
                 <i
                   key={i}
-                  className={`h-[4px] rounded-[2px] transition-[width,background-color] duration-300 ease-glide ${
+                  className={`qt-ob-dot ${
                     i === progress.index
-                      ? "w-[28px] bg-background-ui"
+                      ? "is-now"
                       : i < progress.index
-                        ? "w-[14px] bg-ink-3"
-                        : "w-[14px] bg-line"
+                        ? "is-done"
+                        : ""
                   }`}
                 />
               ))}
@@ -163,7 +166,7 @@ export const ScreenTitle: React.FC<{
   className?: string;
 }> = ({ children, className = "" }) => (
   <h1
-    className={`m-0 font-display leading-[1.15] tracking-[-0.015em] text-balance text-title font-[650] ${className}`}
+    className={`m-0 font-display leading-[1.1] tracking-[-0.03em] text-balance text-[30px] font-[350] ${className}`}
   >
     {children}
   </h1>

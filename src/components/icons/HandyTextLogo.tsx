@@ -1,5 +1,6 @@
 // Quiet Type: the wordmark, the mercury Q mark followed by "uiet type".
 // (File name kept so the components that import it stay unchanged.)
+import React from "react";
 import QtMark from "./QtMark";
 
 // Product name (a brand, not translated).
@@ -19,14 +20,19 @@ const HandyTextLogo = ({
   // interface face, lowercase, tight against it.
   return (
     <div
-      className={className}
+      className={`qt-wordmark ${className ?? ""}`}
       style={{ display: "flex", alignItems: "center", width: w }}
       role="img"
       aria-label={APP_NAME}
     >
-      <QtMark size={w * 0.21} />
+      {/* Hover: the Q hops, squashes as it lands and wobbles, and a ripple
+          runs through the letters (qt.css). */}
+      <span className="qt-wordmark-q">
+        <QtMark size={w * 0.21} />
+      </span>
       <span
         aria-hidden="true"
+        className="qt-wordmark-tail"
         style={{
           marginLeft: -w * 0.012,
           fontSize: w * 0.17,
@@ -37,7 +43,11 @@ const HandyTextLogo = ({
           lineHeight: 1,
         }}
       >
-        {TAIL}
+        {Array.from(TAIL).map((ch, i) => (
+          <span key={i} style={{ "--i": i } as React.CSSProperties}>
+            {ch === " " ? " " : ch}
+          </span>
+        ))}
       </span>
     </div>
   );

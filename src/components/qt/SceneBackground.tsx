@@ -7,10 +7,13 @@ import { useQtTheme } from "@/lib/qtTheme";
  * veil so text keeps its contrast. Slow (20 fps, 5 when the window isn't
  * focused, paused when hidden). "Original" paints nothing.
  */
-const SceneBackground: React.FC = () => {
+const SceneBackground: React.FC<{
+  /** Scene to paint when the theme is "Original" (the first-start screens). */
+  fallback?: SceneId;
+}> = ({ fallback }) => {
   const theme = useQtTheme();
   const ref = useRef<HTMLCanvasElement>(null);
-  const scene: SceneId | null = theme === "prism" ? null : theme;
+  const scene: SceneId | null = theme === "prism" ? (fallback ?? null) : theme;
 
   useEffect(() => {
     const root = document.documentElement;

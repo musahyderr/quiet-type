@@ -344,7 +344,10 @@ function App() {
           />
           {/* Scrollable content area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div ref={settingsScrollRef} className="flex-1 overflow-y-auto">
+            <div
+              ref={settingsScrollRef}
+              className="qt-scroll flex-1 overflow-y-auto"
+            >
               {/* Models fills the window: its table scrolls, not the page. */}
               <div
                 className={`qt-page flex flex-col ${currentSection === "models" ? "h-full" : ""}`}
