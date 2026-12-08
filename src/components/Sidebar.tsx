@@ -21,7 +21,8 @@ import {
 } from "./settings";
 
 const CONTRIBUTE_URL = "https://buymeacoffee.com/hydersyed";
-const FEEDBACK_URL = "https://github.com/musahyderr/quiet-type/issues/new/choose";
+const FEEDBACK_URL =
+  "mailto:musahyder7@gmail.com?subject=Quiet%20Type%20feedback";
 const DOWNLOAD_URL = "https://github.com/musahyderr/quiet-type/releases/latest";
 const open = (url: string) => () => openUrl(url).catch(console.error);
 
