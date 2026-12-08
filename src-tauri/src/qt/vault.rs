@@ -2,12 +2,17 @@
 //!
 //! One random 256-bit key per user, made on first start and never sent
 //! anywhere. On Windows it is stored in `vault.key` wrapped by DPAPI, so only
-//! the same Windows login can unwrap it; nobody ever types or sees it.
+//! the same Windows login can unwrap it. On macOS it is wrapped by a second
+//! key kept in the login Keychain (see `keywrap`). Nobody ever types or sees
+//! either key. Elsewhere (Linux, not shipped yet) the file is owner-only and
+//! holds the raw key.
 //!
 //! Formats:
 //! - text:  `qte1:` + base64(nonce 12 ‖ ciphertext ‖ tag)
 //! - bytes: `QTE1` ‖ nonce 12 ‖ ciphertext ‖ tag
-//! - key file: `QTVK` ‖ version 1 ‖ protected key
+//! - key file: `QTVK` ‖ version ‖ protected key. Version 1 is DPAPI on
+//!   Windows and the raw key elsewhere; version 2 is Keychain-wrapped (macOS).
+//!   A version-1 file on macOS is rewritten as version 2 when it is opened.
 //!
 //! Values without the prefix/magic are plaintext from before encryption and
 //! are returned unchanged. Empty text stays empty.
@@ -27,7 +32,6 @@ use zeroize::Zeroizing;
 const TEXT_PREFIX: &str = "qte1:";
 const BYTES_MAGIC: &[u8; 4] = b"QTE1";
 const KEY_MAGIC: &[u8; 4] = b"QTVK";
-const KEY_VERSION: u8 = 1;
 const NONCE_LEN: usize = 12;
 const TAG_LEN: usize = 16;
 
@@ -60,7 +64,12 @@ pub fn init(app_data_dir: &Path, has_sealed_data: bool) -> VaultOutcome {
     if VAULT.get().is_some() {
         return VaultOutcome::Opened;
     }
-    let (vault, outcome) = open_or_create(&app_data_dir.join("vault.key"), has_sealed_data);
+    let protection = platform_protection();
+    let (vault, outcome) = open_or_create_with(
+        &app_data_dir.join("vault.key"),
+        has_sealed_data,
+        protection.as_ref(),
+    );
     if let Some(v) = vault {
         let _ = VAULT.set(v);
     }
@@ -81,12 +90,56 @@ pub fn is_sealed_bytes(b: &[u8]) -> bool {
 }
 
 /// Why an existing key file couldn't be used.
-enum KeyError {
-    /// The file couldn't be read (may pass: access denied, file in use).
+pub(crate) enum KeyError {
+    /// The key can't be reached right now (may pass: access denied, file in
+    /// use, the Keychain refused or is locked). The vault stays locked and the
+    /// file is left alone.
     Unreadable(anyhow::Error),
     /// The file was read but holds no usable key for this login: damaged, an
-    /// unknown version, or wrapped under another Windows login or PC.
+    /// unknown version, wrapped under another Windows login or PC, or its
+    /// Keychain wrapping key is gone.
     Unusable(anyhow::Error),
+}
+
+impl KeyError {
+    fn into_inner(self) -> anyhow::Error {
+        match self {
+            KeyError::Unreadable(e) | KeyError::Unusable(e) => e,
+        }
+    }
+}
+
+/// How this OS protects the key inside `vault.key`.
+pub(crate) trait KeyProtection {
+    /// The key-file version `protect` writes.
+    fn version(&self) -> u8;
+    /// Wraps the raw key for the file.
+    fn protect(&self, plain: &[u8]) -> Result<Vec<u8>>;
+    /// Unwraps a file body written as `version`. Older versions this OS still
+    /// reads are rewritten in the current one by the caller.
+    fn unprotect(&self, version: u8, blob: &[u8]) -> Result<Zeroizing<Vec<u8>>, KeyError>;
+}
+
+fn unknown_version() -> KeyError {
+    KeyError::Unusable(anyhow!("vault.key is damaged or from an unknown version"))
+}
+
+/// The protection used on this OS.
+fn platform_protection() -> Box<dyn KeyProtection> {
+    #[cfg(windows)]
+    {
+        Box::new(Dpapi)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        Box::new(crate::qt::keywrap::Wrapped(
+            crate::qt::keywrap::LoginKeychain,
+        ))
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        Box::new(RawFile)
+    }
 }
 
 /// Unlocks the key at `key_path`, or makes a new one if there is no file.
@@ -96,14 +149,18 @@ enum KeyError {
 /// to `vault.key.unusable-<time>` (kept, so it can still be restored on the PC
 /// and login that made it) and a new key is made, so saving history works
 /// again without the user doing anything.
-pub fn open_or_create(key_path: &Path, has_sealed_data: bool) -> (Option<Vault>, VaultOutcome) {
+pub(crate) fn open_or_create_with(
+    key_path: &Path,
+    has_sealed_data: bool,
+    protection: &dyn KeyProtection,
+) -> (Option<Vault>, VaultOutcome) {
     let locked = |what: &str, e: &dyn std::fmt::Display| {
         log::error!("vault.key {what}: {e:#}");
         (None, VaultOutcome::Locked(format!("{e:#}")))
     };
     match key_path.try_exists() {
         Err(e) => return locked("can't be checked", &e),
-        Ok(true) => match read_key(key_path) {
+        Ok(true) => match read_key(key_path, protection) {
             Ok(v) => return (Some(v), VaultOutcome::Opened),
             Err(KeyError::Unreadable(e)) => return locked("can't be read", &e),
             Err(KeyError::Unusable(e)) => {
@@ -115,7 +172,7 @@ pub fn open_or_create(key_path: &Path, has_sealed_data: bool) -> (Option<Vault>,
         },
         Ok(false) => {}
     }
-    match create_key(key_path) {
+    match create_key(key_path, protection) {
         Ok(v) if has_sealed_data => (Some(v), VaultOutcome::CreatedOverUnreadableData),
         Ok(v) => (Some(v), VaultOutcome::Created),
         Err(e) => {
@@ -125,23 +182,64 @@ pub fn open_or_create(key_path: &Path, has_sealed_data: bool) -> (Option<Vault>,
     }
 }
 
-fn read_key(path: &Path) -> Result<Vault, KeyError> {
+fn read_key(path: &Path, protection: &dyn KeyProtection) -> Result<Vault, KeyError> {
     let data = fs::read(path)
         .context("reading vault.key")
         .map_err(KeyError::Unreadable)?;
-    if data.len() <= KEY_MAGIC.len() + 1 || &data[..4] != KEY_MAGIC || data[4] != KEY_VERSION {
-        return Err(KeyError::Unusable(anyhow!(
-            "vault.key is damaged or from an unknown version"
-        )));
+    if data.len() <= KEY_MAGIC.len() + 1 || &data[..4] != KEY_MAGIC {
+        return Err(unknown_version());
     }
-    let raw = Zeroizing::new(unprotect(&data[5..]).map_err(KeyError::Unusable)?);
+    let version = data[4];
+    let raw = protection.unprotect(version, &data[5..])?;
     let key: [u8; 32] = raw
         .as_slice()
         .try_into()
         .map_err(|_| KeyError::Unusable(anyhow!("vault.key holds a key of the wrong size")))?;
-    Ok(Vault {
-        key: Zeroizing::new(key),
-    })
+    let key = Zeroizing::new(key);
+    if version != protection.version() {
+        // Fail closed: if the new protection can't be applied (the Keychain
+        // refused), the old file is left as it is and the vault stays locked.
+        upgrade_key_file(path, protection, &key)
+            .context("protecting vault.key in the new way")
+            .map_err(KeyError::Unreadable)?;
+        log::info!(
+            "vault.key moved to protection version {}",
+            protection.version()
+        );
+    }
+    Ok(Vault { key })
+}
+
+/// Rewrites `path` with the same key in the current protection, after checking
+/// the new file unlocks to that key. The old file is replaced in one step.
+fn upgrade_key_file(path: &Path, protection: &dyn KeyProtection, key: &[u8; 32]) -> Result<()> {
+    let body = protection.protect(key)?;
+    let back = protection
+        .unprotect(protection.version(), &body)
+        .map_err(KeyError::into_inner)?;
+    if back.as_slice() != key {
+        bail!("the newly protected key does not unlock to the same key");
+    }
+    let tmp = path.with_extension("key.tmp");
+    let written = (|| -> Result<()> {
+        let mut f = open_private(&tmp)?;
+        f.write_all(&key_file(protection.version(), &body))?;
+        f.sync_all()?;
+        fs::rename(&tmp, path)?;
+        Ok(())
+    })();
+    if written.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    written
+}
+
+fn key_file(version: u8, body: &[u8]) -> Vec<u8> {
+    let mut file = Vec::with_capacity(5 + body.len());
+    file.extend_from_slice(KEY_MAGIC);
+    file.push(version);
+    file.extend_from_slice(body);
+    file
 }
 
 /// Renames an unusable key file out of the way, never over another file.
@@ -165,13 +263,10 @@ fn set_aside(path: &Path) -> Result<()> {
     bail!("too many set-aside key files")
 }
 
-fn create_key(path: &Path) -> Result<Vault> {
+fn create_key(path: &Path, protection: &dyn KeyProtection) -> Result<Vault> {
     let mut key = Zeroizing::new([0u8; 32]);
     getrandom::getrandom(key.as_mut()).map_err(|e| anyhow!("no OS randomness: {e}"))?;
-    let mut file = Vec::with_capacity(64);
-    file.extend_from_slice(KEY_MAGIC);
-    file.push(KEY_VERSION);
-    file.extend_from_slice(&protect(key.as_ref())?);
+    let file = key_file(protection.version(), &protection.protect(key.as_ref())?);
 
     // Write a temp file, then link it into place, so a crash never leaves
     // half a key. A hard link fails if vault.key appeared meanwhile, so an
@@ -215,27 +310,47 @@ fn open_private(path: &Path) -> Result<fs::File> {
     Ok(fs::File::create(path)?)
 }
 
-/// Windows: wrap with DPAPI for the current user (no UI).
+/// Windows: wrap with DPAPI for the current user (no UI). Version 1.
 #[cfg(windows)]
-fn protect(plain: &[u8]) -> Result<Vec<u8>> {
-    dpapi::run(plain, true)
-}
+struct Dpapi;
 
 #[cfg(windows)]
-fn unprotect(blob: &[u8]) -> Result<Vec<u8>> {
-    dpapi::run(blob, false)
+impl KeyProtection for Dpapi {
+    fn version(&self) -> u8 {
+        1
+    }
+    fn protect(&self, plain: &[u8]) -> Result<Vec<u8>> {
+        dpapi::run(plain, true)
+    }
+    fn unprotect(&self, version: u8, blob: &[u8]) -> Result<Zeroizing<Vec<u8>>, KeyError> {
+        if version != 1 {
+            return Err(unknown_version());
+        }
+        dpapi::run(blob, false)
+            .map(Zeroizing::new)
+            .map_err(KeyError::Unusable)
+    }
 }
 
-/// Not OS-protected yet off Windows (Mac is not shipped): the file is
-/// owner-only (0600) and holds the raw key.
-#[cfg(not(windows))]
-fn protect(plain: &[u8]) -> Result<Vec<u8>> {
-    Ok(plain.to_vec())
-}
+/// Linux (not shipped yet): not OS-protected; the file is owner-only (0600)
+/// and holds the raw key. Version 1.
+#[cfg(not(any(windows, target_os = "macos")))]
+struct RawFile;
 
-#[cfg(not(windows))]
-fn unprotect(blob: &[u8]) -> Result<Vec<u8>> {
-    Ok(blob.to_vec())
+#[cfg(not(any(windows, target_os = "macos")))]
+impl KeyProtection for RawFile {
+    fn version(&self) -> u8 {
+        1
+    }
+    fn protect(&self, plain: &[u8]) -> Result<Vec<u8>> {
+        Ok(plain.to_vec())
+    }
+    fn unprotect(&self, version: u8, blob: &[u8]) -> Result<Zeroizing<Vec<u8>>, KeyError> {
+        if version != 1 {
+            return Err(unknown_version());
+        }
+        Ok(Zeroizing::new(blob.to_vec()))
+    }
 }
 
 #[cfg(windows)]
@@ -418,6 +533,25 @@ pub fn test_vault() -> Vault {
 mod tests {
     use super::*;
 
+    /// This OS's protection, except on macOS, where tests must not touch the
+    /// real Keychain: there a stand-in Keychain that always holds one key.
+    fn protection() -> Box<dyn KeyProtection> {
+        #[cfg(target_os = "macos")]
+        {
+            Box::new(crate::qt::keywrap::Wrapped(
+                crate::qt::keywrap::test_support::FixedKeychain,
+            ))
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            platform_protection()
+        }
+    }
+
+    fn open_or_create(p: &Path, has_sealed_data: bool) -> (Option<Vault>, VaultOutcome) {
+        open_or_create_with(p, has_sealed_data, protection().as_ref())
+    }
+
     #[test]
     fn text_round_trips() {
         let v = test_vault();
@@ -563,7 +697,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let p = d.path().join("vault.key");
         std::fs::write(&p, b"existing").unwrap();
-        assert!(create_key(&p).is_err());
+        assert!(create_key(&p, protection().as_ref()).is_err());
         assert_eq!(std::fs::read(&p).unwrap(), b"existing");
         assert!(!p.with_extension("key.tmp").exists());
     }

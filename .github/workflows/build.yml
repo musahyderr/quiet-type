@@ -537,6 +537,24 @@ jobs:
             fi
           )
 
+      # Quiet Type: the in-app updater on a Mac downloads a .tar.gz of the .app and swaps it in.
+      # Tauri only makes one when it can sign it here, and the update key never leaves the owner's
+      # laptop, so pack it ourselves; scripts/make_update_manifest.py signs it there.
+      # (Uploading the bare .app would also lose its file permissions.)
+      - name: Pack the app for in-app updates (macOS)
+        if: contains(inputs.platform, 'macos')
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR="src-tauri/target/${{ inputs.target }}/${{ steps.build-profile.outputs.profile }}/bundle/macos"
+          APP="$(find "$DIR" -maxdepth 1 -name '*.app' -print -quit)"
+          if [ -z "$APP" ]; then echo "ERROR: no .app bundle was produced" >&2; exit 1; fi
+          ARCHIVE="$DIR/quiet-type-${{ inputs.target }}.app.tar.gz"
+          # COPYFILE_DISABLE keeps macOS's hidden ._ files out of the archive.
+          COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$DIR" "$(basename "$APP")"
+          tar -tzf "$ARCHIVE" | head -5
+          ls -l "$ARCHIVE"
+
       - name: Upload artifacts (macOS)
         if: inputs.upload-artifacts && contains(inputs.platform, 'macos')
         uses: actions/upload-artifact@v7
@@ -544,7 +562,8 @@ jobs:
           name: ${{ inputs.asset-prefix }}-${{ inputs.target }}
           path: |
             src-tauri/target/${{ inputs.target }}/${{ steps.build-profile.outputs.profile }}/bundle/dmg/*.dmg
-            src-tauri/target/${{ inputs.target }}/${{ steps.build-profile.outputs.profile }}/bundle/macos/*.app
+            src-tauri/target/${{ inputs.target }}/${{ steps.build-profile.outputs.profile }}/bundle/macos/*.app.tar.gz
+          if-no-files-found: error
           retention-days: 30
 
       - name: Smoke test the app (macOS)
@@ -556,6 +575,12 @@ jobs:
           if [ -z "$APP" ]; then echo "ERROR: no .app bundle was produced" >&2; exit 1; fi
           BIN="$APP/Contents/MacOS/quiet-type"
           if [ ! -x "$BIN" ]; then echo "ERROR: $BIN is missing" >&2; ls "$APP/Contents/MacOS" >&2; exit 1; fi
+          file "$BIN"
+          # The Intel app is built on an Apple-silicon runner and can only start there through Rosetta.
+          if [[ "${{ inputs.target }}" == x86_64-* && "$(uname -m)" == arm64 ]] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "::warning::Rosetta is not available on this runner, so the Intel Mac app was built but not started"
+            exit 0
+          fi
           "$BIN" --list-devices
           "$BIN" --list-models > /dev/null
           echo "macOS app starts and answers on the command line"
@@ -566,7 +591,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The runtime smoke test launches the packaged handy binary, which links
+          # Quiet Type: the binary is quiet-type (mainBinaryName); its private libraries
+          # still go to /usr/lib/Handy, which build.rs puts on the binary's rpath.
+          # The runtime smoke test launches the packaged binary, which links
           # GTK (via tao) even for the headless --list-devices path and therefore
           # needs a display to start. CI runners are headless, so provide a virtual
           # X server via xvfb-run.
@@ -612,7 +639,7 @@ jobs:
             fi
             HANDY_NO_GTK_LAYER_SHELL=1 \
             LD_LIBRARY_PATH="${root}/usr/lib/Handy:${root}/usr/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" \
-              xvfb-run -a "${root}/usr/bin/handy" --list-devices \
+              xvfb-run -a "${root}/usr/bin/quiet-type" --list-devices \
                 >/tmp/handy-package-smoke.log 2>&1
             echo "${label} --list-devices smoke passed"
           }
@@ -627,7 +654,7 @@ jobs:
               fi
               listing="$(mktemp)"
               dpkg-deb -c "$deb" > "$listing"
-              require_pattern "$listing" 'usr/bin/handy$' "handy binary"
+              require_pattern "$listing" 'usr/bin/quiet-type$' "quiet-type binary"
               require_pattern "$listing" 'usr/lib/Handy/libtranscribe\.so(\.[0-9]+)+$' "transcribe runtime library (SONAME)"
               require_pattern "$listing" 'usr/lib/Handy/libggml-cpu.*\.so' "ggml CPU backend module"
               # Handy's libs must stay out of the ldconfig-scanned /usr/lib
@@ -654,7 +681,7 @@ jobs:
               echo "Auditing rpm package: ${rpm_pkg}"
               listing="$(mktemp)"
               rpm -qpl "$rpm_pkg" > "$listing"
-              require_pattern "$listing" '/usr/bin/handy$' "handy binary"
+              require_pattern "$listing" '/usr/bin/quiet-type$' "quiet-type binary"
               require_pattern "$listing" '/usr/lib/Handy/libtranscribe\.so(\.[0-9]+)+$' "transcribe runtime library (SONAME)"
               require_pattern "$listing" '/usr/lib/Handy/libggml-cpu.*\.so' "ggml CPU backend module"
               # Same /usr/lib pollution guard as the deb audit (issue #1639).
@@ -676,7 +703,7 @@ jobs:
               (
                 cd "$workdir"
                 ./Handy.AppImage --appimage-extract >/dev/null
-                require_path "squashfs-root/usr/bin/handy" "AppImage handy binary"
+                require_path "squashfs-root/usr/bin/quiet-type" "AppImage quiet-type binary"
                 # Gear Lever and other integration tools consume the root entry;
                 # appimagetool does not update the copy under usr/share/applications.
                 desktop_file="$(find squashfs-root -maxdepth 1 -type f -name '*.desktop' -print -quit)"

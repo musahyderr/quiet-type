@@ -1,5 +1,6 @@
 //! The privacy receipt: a local record of every time Quiet Type itself used the
-//! internet. Today the only reason is downloading a speech model the user chose.
+//! internet: downloading a speech model the user chose, and checking GitHub for a
+//! new version (unless the user turned update checks off).
 //! What you say, the text and your history are never sent, so they never appear here.
 
 use anyhow::Result;

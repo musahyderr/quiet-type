@@ -18,8 +18,12 @@ art = Path(sys.argv[2])
 
 
 def job(match: str) -> str:
-    found = [j for j in jobs if match in j["name"]]
-    return found[0]["conclusion"] or found[0]["status"] if found else "missing"
+    """The result of the jobs whose name contains `match`: success only if all of them succeeded."""
+    found = [j["conclusion"] or j["status"] for j in jobs if match in j["name"]]
+    if not found:
+        return "missing"
+    bad = [r for r in found if r != "success"]
+    return bad[0] if bad else "success"
 
 
 def read(path: Path) -> dict:
@@ -36,7 +40,7 @@ ok = lambda v: "passed" if v == "success" else ("not run" if v in ("missing", "s
 
 downloads = []
 for f in sorted(art.rglob("*")):
-    if f.is_file() and f.suffix.lower() in (".exe", ".msi", ".dmg"):
+    if f.is_file() and f.suffix.lower() in (".exe", ".msi", ".dmg", ".deb", ".rpm", ".appimage"):
         downloads.append({"file": f.name, "bytes": f.stat().st_size, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()})
 
 version = json.loads(Path("src-tauri/tauri.conf.json").read_text())["version"]
@@ -51,6 +55,7 @@ trust = {
         {"id": "hosts", "name": "Only listed internet addresses in the code", "result": ok(checks.get("hosts", ""))},
         {"id": "windows", "name": "Windows installer installs and starts", "result": ok(job("windows-latest"))},
         {"id": "mac", "name": "Mac app builds and starts", "result": ok(job("macos"))},
+        {"id": "linux", "name": "Linux packages build and start", "result": ok(job("ubuntu-2"))},
         {"id": "licences", "name": "Every library has a permissive licence", "result": ok(checks.get("licences", ""))},
         {"id": "advisories", "name": "No known security holes in engine libraries", "result": ok(checks.get("advisories", ""))},
         {"id": "npm", "name": "No known high-risk holes in interface libraries that ship", "result": ok(checks.get("npm", ""))},

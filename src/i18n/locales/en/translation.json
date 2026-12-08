@@ -805,7 +805,7 @@
       },
       "alwaysOnMicrophone": {
         "label": "Keep the microphone ready",
-        "description": "Catches your very first word. The microphone stays open while Quiet Type runs, so Windows shows the microphone icon. Quiet Type only uses what you say while you hold your talk key. Off by default."
+        "description": "Catches your very first word. The microphone stays open while Quiet Type runs, so your computer shows that the microphone is in use. Quiet Type only uses what you say while you hold your talk key. Off by default."
       },
       "clamshellMicrophone": {
         "title": "Clamshell Microphone",
@@ -959,6 +959,8 @@
     "installing": "Installing...",
     "preparing": "Preparing...",
     "checkForUpdates": "Check for updates",
+    "updateCheckFailed": "Couldn't check for updates. Check your internet connection.",
+    "updateInstallFailed": "Couldn't install the update. Try again later.",
     "portableUpdateTitle": "Manual update required",
     "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
     "portableUpdateButton": "Download installer",

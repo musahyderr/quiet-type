@@ -3,10 +3,13 @@ name: "Main Branch Build"
 # Runs the full cross-platform build on every push to main so breakage is
 # caught before a manual release is triggered. Artifacts are kept for 30 days
 # so any commit on main has a downloadable, testable build.
+# It can also be started by hand on any branch (Actions > Main Branch Build >
+# Run workflow), to get Mac files without merging first.
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Quiet Type: laptops only for now.
+          # Laptops only for now.
           # Windows x64 covers Windows 10 and 11 (and runs on Windows 11 ARM laptops through emulation).
           - platform: "windows-latest"
             args: ""
@@ -29,6 +32,19 @@ jobs:
           - platform: "macos-latest" # Apple-silicon runner; macos-26 runners often have no capacity
             args: "--target aarch64-apple-darwin"
             target: "aarch64-apple-darwin"
+          # Intel Macs, built on the same Apple-silicon runner (CPU-only speech engine, see Cargo.toml).
+          - platform: "macos-latest"
+            args: "--target x86_64-apple-darwin"
+            target: "x86_64-apple-darwin"
+          # Linux x64 (first step; the history key isn't OS-protected on Linux yet).
+          # .deb on 22.04 so it installs on older Ubuntu/Debian too; AppImage (also the
+          # in-app update file) and .rpm on 24.04, as upstream Handy does.
+          - platform: "ubuntu-22.04"
+            args: "--bundles deb"
+            target: "x86_64-unknown-linux-gnu"
+          - platform: "ubuntu-24.04"
+            args: "--bundles appimage,rpm"
+            target: "x86_64-unknown-linux-gnu"
 
     uses: ./.github/workflows/build.yml
     with:
@@ -36,7 +52,9 @@ jobs:
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}
       upload-artifacts: true
-      sign-binaries: false # Quiet Type: no signing certificates yet
+      # No paid Apple or Windows signing (everything stays free). Mac users open the app once
+      # with System Settings > Privacy & Security > Open Anyway (docs/RELEASING.md).
+      sign-binaries: false
     secrets: inherit
 
   # ---- Quiet Type proof checks (results go into trust.json) ----

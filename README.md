@@ -1,8 +1,8 @@
 # Quiet Type
 
-Speech to text for Windows, entirely on your own computer. Hold your shortcut
-(Right Ctrl by default), talk, and your words type themselves in where your
-cursor is. Nothing is uploaded.
+Speech to text for Windows and Mac, entirely on your own computer. Hold your
+shortcut (by default Right Ctrl on Windows, Option+Space on Mac), talk, and your
+words type themselves in where your cursor is. Nothing is uploaded.
 
 - **Live words** type in as you speak, guessed words grey, confirmed words white.
 - **Mercury pill**: a liquid mercury drop with a rainbow inside that grows into a
@@ -27,12 +27,22 @@ WebView2 if your computer doesn't have it. Until the installer is signed, Window
 "Windows protected your PC": choose **More info**, then **Run anyway**. To remove Quiet Type,
 use Windows' **Settings > Apps**.
 
+Releases that include Mac files have a `.dmg` for Apple-silicon Macs (M1 and newer) and one for
+Intel Macs. The Mac app isn't signed by Apple, so the first time macOS blocks it: open
+**System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to the
+message about Quiet Type. The full steps are in [docs/RELEASING.md](docs/RELEASING.md#what-mac-users-must-do-the-first-time).
+
+Linux (x64) builds are being added: a `.deb`, an `.AppImage` and an `.rpm`. The default shortcut
+there is Ctrl+Alt+Space.
+
 ## Privacy
 
 This program will not transfer any information to other networked systems unless specifically
-requested by the user or the person installing or operating it. The only internet use is the
-one-time download of a speech model you choose, from Hugging Face. Your recordings and
-transcripts stay on your computer and are encrypted there.
+requested by the user or the person installing or operating it. The app uses the internet for
+two things only: the one-time download of a speech model you choose, from Hugging Face, and a
+check on GitHub for a new version when the app starts. The update check sends only the app's
+version, and you can turn it off in Settings. Your recordings and transcripts stay on your
+computer and are encrypted there.
 
 ## Code signing policy
 

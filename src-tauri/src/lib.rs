@@ -478,6 +478,16 @@ fn trigger_update_check(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Notes an update check in the privacy receipt. The frontend calls this just
+/// before it asks GitHub whether a newer version exists; only the running
+/// version is part of that request.
+#[tauri::command]
+#[specta::specta]
+fn record_update_check(app: AppHandle) {
+    let version = app.package_info().version.to_string();
+    qt::privacy_log::record("github.com", "update check", &version);
+}
+
 #[tauri::command]
 #[specta::specta]
 fn show_main_window_command(app: AppHandle) -> Result<(), String> {
@@ -819,6 +829,7 @@ pub fn run(cli_args: CliArgs) {
             secure_input::get_secure_input_status,
             secure_input::run_keyboard_diagnostic,
             trigger_update_check,
+            record_update_check,
             show_main_window_command,
             commands::cancel_operation,
             commands::is_portable,
@@ -1014,6 +1025,7 @@ pub fn run(cli_args: CliArgs) {
     let mut app = builder
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_os::init())
         .plugin(system_languages::init())
         .plugin(tauri_plugin_clipboard_manager::init())

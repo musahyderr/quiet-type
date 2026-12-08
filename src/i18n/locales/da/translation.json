@@ -959,6 +959,8 @@
     "installing": "Installerer...",
     "preparing": "Forbereder...",
     "checkForUpdates": "Tjek for opdateringer",
+    "updateCheckFailed": "Kunne ikke tjekke for opdateringer. Tjek din internetforbindelse.",
+    "updateInstallFailed": "Kunne ikke installere opdateringen. Prøv igen senere.",
     "portableUpdateTitle": "Manuel opdatering påkrævet",
     "portableUpdateMessage": "Flytbare installationer kan ikke opdateres automatisk. Download installeren til dit system nedenfor, kør den, og installer i den samme mappe — din Data/-mappe (indstillinger, modeller, optagelser) bliver bevaret.",
     "portableUpdateButton": "Download installer",

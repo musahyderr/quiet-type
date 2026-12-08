@@ -1,7 +1,7 @@
 """Quiet Type: write src-tauri/resources/THIRD_PARTY_NOTICES.txt.
 
-Lists every Rust crate and npm package that ships inside Quiet Type (Windows and
-macOS builds) with its licence and the licence text found in its source folder,
+Lists every Rust crate and npm package that ships inside Quiet Type (Windows, macOS
+and Linux builds) with its licence and the licence text found in its source folder,
 plus credits for the speech models and fonts. MIT, BSD, Apache, ISC, OFL and
 CC-BY all require these notices to travel with the app.
 
@@ -18,61 +18,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src-tauri" / "resources" / "THIRD_PARTY_NOTICES.txt"
-TARGETS = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin"]
+TARGETS = [
+    "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+]
 LICENSE_PREFIXES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
 
-HEADER = """Quiet Type - licences and credits
-===================================
-
-Quiet Type is based on Handy (https://github.com/cjpais/Handy).
-
-MIT License
-
-Copyright (c) 2025 CJ Pais
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Speech models (downloaded by the app on request; not part of the installer)
---------------------------------------------------------------------------
-- Parakeet TDT 0.6B (v2, v3) and other Parakeet/Canary models by NVIDIA,
-  licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
-  Converted to GGUF format for on-device use; the weights are otherwise unchanged.
-  Source: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
-- Whisper by OpenAI, MIT License, Copyright (c) 2022 OpenAI.
-  Source: https://github.com/openai/whisper ; files from
-  https://huggingface.co/ggerganov/whisper.cpp and GGUF conversions.
-- Other offered models keep the licence shown for them in the app
-  (Apache-2.0, MIT or CC-BY-4.0 only).
-
-Fonts
------
-- Manrope, Copyright 2018 The Manrope Project Authors, SIL Open Font License 1.1.
-- Instrument Serif, Copyright 2022 The Instrument Serif Project Authors,
-  SIL Open Font License 1.1.
-- Noto Sans CJK (subset), Copyright 2014-2021 Adobe, SIL Open Font License 1.1.
-  Full OFL text: https://openfontlicense.org
-
-Sounds
-------
-- Start and stop sounds were synthesised for Quiet Type (original work).
-
-"""
+# The hand-written part (licence, models, fonts, sounds) lives in its own file.
+HEADER = (ROOT / "scripts" / "notices_header.txt").read_text(encoding="utf-8")
 
 
 def licence_texts(folder: Path) -> list[str]:

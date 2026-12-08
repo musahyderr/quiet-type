@@ -109,6 +109,11 @@ signal-hook = "0.3"
 tauri-plugin-autostart = "2.5.1"
 tauri-plugin-global-shortcut = "2.3.1"
 tauri-plugin-single-instance = "2.3.2"
+# Pinned: newer versions drag Tauri 2.11 -> 2.12, which breaks the WebView2 code.
+# Without the default "zip" feature: it only unpacks zipped (Windows) or tar-wrapped (Linux)
+# updates, and we publish the plain setup.exe and AppImage. That keeps out zip 4.x, which has
+# unfixed security advisories (RUSTSEC-2026-0367 and others). Mac .app.tar.gz support is built in.
+tauri-plugin-updater = { version = "=2.10.1", default-features = false, features = ["rustls-tls"] }
 
 [target.'cfg(windows)'.dependencies]
 # Used to reach ICoreWebView2Settings3 through the webview's controller
@@ -181,6 +186,9 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
+# Quiet Type: keeps the key that unlocks vault.key in the login Keychain
+# (already in the tree through Tauri).
+security-framework = "3.7"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # PRIMARY selection access for Shift+Insert paste (already in the tree via the clipboard plugin).
