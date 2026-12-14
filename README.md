@@ -109,3 +109,7 @@ GGUF copies on Hugging Face, pinned to one commit and checked against a SHA-256 
 
 The speech models are not ours: each keeps its maker's licence (listed in the app under
 About → Licences and in [THIRD_PARTY_NOTICES](src-tauri/resources/THIRD_PARTY_NOTICES.txt)).
+
+## Built with Claude Code
+
+Quiet Type is built by one developer working with [Claude Code](https://claude.com/claude-code), Anthropic's coding agent, for planning, code, tests and docs. Commits made together with Claude credit it as a co-author.
